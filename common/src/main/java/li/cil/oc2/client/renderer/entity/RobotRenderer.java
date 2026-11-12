@@ -9,6 +9,7 @@ import li.cil.oc2.client.renderer.ModRenderType;
 import li.cil.oc2.client.renderer.Overlays;
 import li.cil.oc2.client.renderer.entity.model.RobotModel;
 import li.cil.oc2.common.entity.Robot;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -50,7 +51,7 @@ public final class RobotRenderer extends EntityRenderer<Robot> {
     @Override
     public void render(final Robot entity, final float entityYaw, final float partialTicks, final PoseStack stack, final MultiBufferSource bufferSource, final int packedLight) {
         final Robot.AnimationState state = entity.getAnimationState();
-        final long gameTime = entity.level().getGameTime();
+        final int ticks = Minecraft.getInstance().levelRenderer.ticks;
         final float baseY = state.getBaseRenderOffsetY(partialTicks);
         final float topY = state.getTopRenderOffsetY(partialTicks);
 
@@ -77,7 +78,7 @@ public final class RobotRenderer extends EntityRenderer<Robot> {
 
         if (topY > Robot.AnimationState.TOP_IDLE_Y) {
             stack.translate(0, baseY, 0);
-            Overlays.renderBox(ModRenderType.getGlow(), stack, bufferSource, GLOW_BOUNDS, GLOW_COLOR, GLOW_COLOR_BRIGHT, gameTime, partialTicks);
+            Overlays.renderBox(ModRenderType.getGlow(), stack, bufferSource, GLOW_BOUNDS, GLOW_COLOR, GLOW_COLOR_BRIGHT, ticks, partialTicks);
         }
 
         stack.popPose();

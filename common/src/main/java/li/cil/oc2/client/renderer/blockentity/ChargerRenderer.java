@@ -8,6 +8,7 @@ import li.cil.oc2.api.API;
 import li.cil.oc2.client.renderer.ModRenderType;
 import li.cil.oc2.client.renderer.Overlays;
 import li.cil.oc2.common.blockentity.ChargerBlockEntity;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -15,7 +16,6 @@ import net.minecraft.client.resources.model.Material;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.inventory.InventoryMenu;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -49,11 +49,10 @@ public class ChargerRenderer implements BlockEntityRenderer<ChargerBlockEntity> 
             return;
         }
 
-        final Level level = charger.getLevel();
-        final long gameTime = level != null ? level.getGameTime() : 0;
-        final float offset = (gameTime + partialTicks) * EFFECT_SPEED / 20f % (float) (Math.PI * 2);
+        final int ticks = Minecraft.getInstance().levelRenderer.ticks;
+        final float offset = (ticks + partialTicks) * EFFECT_SPEED / 20f % (float) (Math.PI * 2);
 
-        Overlays.renderBox(stack, bufferSource, INDICATOR_BOUNDS, INDICATOR_COLOR, INDICATOR_COLOR_BRIGHT, gameTime, partialTicks);
+        Overlays.renderBox(stack, bufferSource, INDICATOR_BOUNDS, INDICATOR_COLOR, INDICATOR_COLOR_BRIGHT, ticks, partialTicks);
 
         stack.pushPose();
         stack.translate(0.5, 1.1, 0.5);

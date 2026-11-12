@@ -46,12 +46,12 @@ public final class Overlays {
         renderQuad(matrix, bufferSource, TERMINAL);
     }
 
-    public static void renderBox(final PoseStack stack, final MultiBufferSource bufferSource, final AABB bounds, final Vector3f color, final Vector3f colorBright, final long gameTime, final float partialTicks) {
-        renderBox(ModRenderType.getIndicator(), stack, bufferSource, bounds, color, colorBright, gameTime, partialTicks);
+    public static void renderBox(final PoseStack stack, final MultiBufferSource bufferSource, final AABB bounds, final Vector3f color, final Vector3f colorBright, final int ticks, final float partialTicks) {
+        renderBox(ModRenderType.getIndicator(), stack, bufferSource, bounds, color, colorBright, ticks, partialTicks);
     }
 
-    public static void renderBox(final RenderType renderType, final PoseStack stack, final MultiBufferSource bufferSource, final AABB bounds, final Vector3f color, final Vector3f colorBright, final long gameTime, final float partialTicks) {
-        final float phase = (gameTime % PULSE_TICKS + partialTicks) / PULSE_TICKS;
+    public static void renderBox(final RenderType renderType, final PoseStack stack, final MultiBufferSource bufferSource, final AABB bounds, final Vector3f color, final Vector3f colorBright, final int ticks, final float partialTicks) {
+        final float phase = (ticks % PULSE_TICKS + partialTicks) / PULSE_TICKS;
         final float blend = (1 + Mth.sin(phase * (float) (Math.PI * 2))) * 0.5f;
 
         final float r = Mth.lerp(blend, color.x(), colorBright.x());

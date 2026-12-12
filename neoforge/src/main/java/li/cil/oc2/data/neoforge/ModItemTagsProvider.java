@@ -38,7 +38,8 @@ public final class ModItemTagsProvider extends ItemTagsProvider {
         );
         tag(DEVICES_CPU).add(
             Items.CPU_RISCV.get(),
-            Items.CPU_Z80.get()
+            Items.CPU_Z80.get(),
+            Items.CPU_CREATIVE.get()
         );
         tag(DEVICES_MEMORY).add(
             Items.MEMORY_SMALL.get(),
@@ -88,6 +89,7 @@ public final class ModItemTagsProvider extends ItemTagsProvider {
         tag(DEVICE_NEEDS_REBOOT).add(
             Items.CPU_RISCV.get(),
             Items.CPU_Z80.get(),
+            Items.CPU_CREATIVE.get(),
             Items.DISK_DRIVE.get(),
             Items.FLASH_DRIVE.get(),
             Items.FLASH_MEMORY.get(),

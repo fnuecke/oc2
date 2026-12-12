@@ -16,6 +16,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 
 import java.util.List;
+import java.util.function.IntSupplier;
 
 public final class CpuItem extends ModItem {
     private static final String FREQUENCY_TAG_NAME = "frequency";
@@ -24,11 +25,13 @@ public final class CpuItem extends ModItem {
     // --------------------------------------------------------------------- //
 
     private final ArchitectureType architectureType;
+    private final IntSupplier defaultFrequency;
 
     // --------------------------------------------------------------------- //
 
-    public CpuItem(final ArchitectureType architectureType) {
+    public CpuItem(final ArchitectureType architectureType, final IntSupplier defaultFrequency) {
         this.architectureType = architectureType;
+        this.defaultFrequency = defaultFrequency;
     }
 
     // --------------------------------------------------------------------- //
@@ -43,7 +46,7 @@ public final class CpuItem extends ModItem {
             return Math.max(tag.getInt(FREQUENCY_TAG_NAME), MIN_FREQUENCY);
         }
 
-        return Config.cpuFrequency(architectureType);
+        return defaultFrequency.getAsInt();
     }
 
     public ItemStack withFrequency(final ItemStack stack, final int frequency) {

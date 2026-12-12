@@ -28,7 +28,8 @@ public final class RecipeTests {
     private static final int FIRST_GRID_SLOT = 1;
 
     private static final Set<String> ITEMS_WITHOUT_RECIPE = Set.of(
-        "creative_energy"
+        "creative_energy",
+        "cpu_creative"
     );
 
     // --------------------------------------------------------------------- //

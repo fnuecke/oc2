@@ -1,6 +1,7 @@
 {
   "values": [
     "oc2:cpu_riscv",
-    "oc2:cpu_z80"
+    "oc2:cpu_z80",
+    "oc2:cpu_creative"
   ]
 }

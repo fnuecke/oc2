@@ -2,6 +2,7 @@
 
 package li.cil.oc2.gametest.neoforge;
 
+import li.cil.oc2.api.bus.device.vm.ArchitectureType;
 import li.cil.oc2.common.Config;
 import li.cil.oc2.common.blockentity.BlockEntities;
 import li.cil.oc2.common.item.CpuItem;
@@ -130,6 +131,24 @@ public final class ItemDataTests {
         }
         if (item.getEnergyPerTick(stack) != Config.z80CpuEnergyPerTick) {
             throw new GameTestAssertException("an untagged processor should use the configured energy, got " + item.getEnergyPerTick(stack));
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void creativeProcessorRunsAtOneGigahertz(final GameTestHelper helper) {
+        final CpuItem item = Items.CPU_CREATIVE.get();
+        final ItemStack stack = new ItemStack(item);
+        final int energy = (int) Math.round(Config.riscvCpuEnergyPerTick * 1e9 / Config.riscvCycleBudgetPerSecond);
+
+        if (item.getArchitectureType() != ArchitectureType.RISCV) {
+            throw new GameTestAssertException("the creative processor should be a RISC-V processor, got " + item.getArchitectureType());
+        }
+        if (item.getFrequency(stack) != 1_000_000_000) {
+            throw new GameTestAssertException("the creative processor should run at 1 GHz, got " + item.getFrequency(stack));
+        }
+        if (item.getEnergyPerTick(stack) != energy) {
+            throw new GameTestAssertException("energy should scale with frequency, got " + item.getEnergyPerTick(stack));
         }
         helper.succeed();
     }

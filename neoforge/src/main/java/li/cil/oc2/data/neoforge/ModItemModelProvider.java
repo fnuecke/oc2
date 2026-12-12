@@ -27,6 +27,7 @@ public final class ModItemModelProvider extends ItemModelProvider {
 
         simple(Items.CPU_RISCV);
         simple(Items.CPU_Z80);
+        simple(Items.CPU_CREATIVE);
 
         simple(Items.MEMORY_SMALL);
         simple(Items.MEMORY_MEDIUM);

@@ -60,6 +60,8 @@ public abstract class AbstractArchitecture {
 
     public abstract int getFrequency();
 
+    public abstract void setFrequency(int value);
+
     public abstract SerialDevice getTerminalDevice();
 
     public abstract long getInstructionsRetired();

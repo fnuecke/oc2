@@ -64,7 +64,6 @@ public final class R5Architecture extends AbstractArchitecture {
         }
         board.getSystemController().getInterrupt().set(SYSCON_INTERRUPT, getContext().getInterruptController());
 
-        board.getCpu().setFrequency(li.cil.oc2.common.Config.riscvCycleBudgetPerSecond);
         board.setStandardOutputDevice(builtinDevices.uart);
         board.setFirmwareSize(Constants.FLASH_MEMORY_SIZE);
     }
@@ -79,6 +78,11 @@ public final class R5Architecture extends AbstractArchitecture {
     @Override
     public int getFrequency() {
         return board.getCpu().getFrequency();
+    }
+
+    @Override
+    public void setFrequency(final int value) {
+        board.getCpu().setFrequency(value);
     }
 
     @Override

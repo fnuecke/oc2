@@ -33,7 +33,8 @@ public final class RecipeTests {
     private static final int GRID_HEIGHT = 3;
 
     private static final Set<String> ITEMS_WITHOUT_RECIPE = Set.of(
-        "creative_energy"
+        "creative_energy",
+        "cpu_creative"
     );
 
     // --------------------------------------------------------------------- //

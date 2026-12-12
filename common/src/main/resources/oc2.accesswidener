@@ -10,6 +10,7 @@ accessible	field	net/minecraft/world/item/crafting/ShapelessRecipe	result	Lnet/m
 accessible	field	net/minecraft/client/gui/screens/inventory/AbstractContainerScreen	leftPos	I
 accessible	field	net/minecraft/client/gui/screens/inventory/AbstractContainerScreen	topPos	I
 accessible	field	net/minecraft/client/gui/screens/inventory/AbstractContainerScreen	hoveredSlot	Lnet/minecraft/world/inventory/Slot;
+accessible	field	net/minecraft/client/renderer/LevelRenderer	ticks	I
 accessible	field	net/minecraft/client/renderer/RenderBuffers	bufferSource	Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;
 accessible	field	net/minecraft/client/renderer/MultiBufferSource$BufferSource	fixedBuffers	Ljava/util/SequencedMap;
 accessible	field	net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity	litTimeRemaining	I

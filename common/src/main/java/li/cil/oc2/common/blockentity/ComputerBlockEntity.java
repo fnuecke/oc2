@@ -400,7 +400,7 @@ public final class ComputerBlockEntity extends ModBlockEntity implements Termina
     // --------------------------------------------------------------------- //
 
     private int cpuEnergyPerTick() {
-        return Config.cpuEnergyPerTick(deviceItems.getArchitectureType().orElse(null));
+        return deviceItems.getCpuEnergyPerTick();
     }
 
     private void updateTerminalRecipients() {
@@ -624,6 +624,11 @@ public final class ComputerBlockEntity extends ModBlockEntity implements Termina
         @Override
         protected boolean consumeEnergy(final int amount) {
             return !Config.computersUseEnergy() || energy.consume(amount);
+        }
+
+        @Override
+        protected int getCpuFrequency() {
+            return deviceItems.getCpuFrequency();
         }
 
         @Override

@@ -90,7 +90,7 @@ public final class ModModelProvider extends ModelProvider {
 
         for (final RegistrySupplier<? extends Item> item : List.of(
             Items.WRENCH, Items.MANUAL, Items.NETWORK_CABLE,
-            Items.CPU_RISCV, Items.CPU_Z80,
+            Items.CPU_RISCV, Items.CPU_Z80, Items.CPU_CREATIVE,
             Items.MEMORY_SMALL, Items.MEMORY_MEDIUM, Items.MEMORY_LARGE,
             Items.REDSTONE_INTERFACE_CARD, Items.SERIAL_INTERFACE_CARD, Items.NETWORK_INTERFACE_CARD,
             Items.NETWORK_TUNNEL_CARD, Items.FILE_IMPORT_EXPORT_CARD, Items.SOUND_CARD,

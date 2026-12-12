@@ -12,6 +12,6 @@ public final class RobotRenderState extends EntityRenderState {
     public boolean isRunning;
     public int statusColor;
     public float statusValue;
-    public long gameTime;
+    public int ticks;
     public float partialTicks;
 }

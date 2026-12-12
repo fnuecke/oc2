@@ -9,6 +9,7 @@ import li.cil.oc2.client.renderer.ModRenderType;
 import li.cil.oc2.client.renderer.Overlays;
 import li.cil.oc2.client.renderer.entity.model.RobotModel;
 import li.cil.oc2.common.entity.Robot;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -63,7 +64,7 @@ public final class RobotRenderer extends EntityRenderer<Robot, RobotRenderState>
         renderState.isRunning = entity.getVirtualMachine().isRunning();
         renderState.statusColor = entity.getStatusColor();
         renderState.statusValue = entity.getStatusValue();
-        renderState.gameTime = entity.level().getGameTime();
+        renderState.ticks = Minecraft.getInstance().levelRenderer.ticks;
         renderState.partialTicks = partialTicks;
     }
 
@@ -83,7 +84,7 @@ public final class RobotRenderer extends EntityRenderer<Robot, RobotRenderState>
 
         if (state.topY > Robot.AnimationState.TOP_IDLE_Y) {
             stack.translate(0, state.baseY, 0);
-            Overlays.renderBox(ModRenderType.getGlow(), stack, collector, GLOW_BOUNDS, GLOW_COLOR, GLOW_COLOR_BRIGHT, state.gameTime, state.partialTicks);
+            Overlays.renderBox(ModRenderType.getGlow(), stack, collector, GLOW_BOUNDS, GLOW_COLOR, GLOW_COLOR_BRIGHT, state.ticks, state.partialTicks);
         }
 
         stack.popPose();

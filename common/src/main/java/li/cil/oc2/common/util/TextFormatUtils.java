@@ -12,6 +12,7 @@ import java.text.DecimalFormat;
 public final class TextFormatUtils {
     private static final int SIZE_STEP = 1024;
     private static final String[] SIZE_FORMAT = {"%dB", "%dKB", "%dMB", "%dGB", "%dTB"};
+    private static final String[] FREQUENCY_UNITS = {"Hz", "kHz", "MHz", "GHz"};
     private static final DecimalFormat DECIMAL_FORMAT = new DecimalFormat("#.##");
 
     public static String formatSize(long size) {
@@ -21,6 +22,16 @@ public final class TextFormatUtils {
             index++;
         }
         return String.format(SIZE_FORMAT[index], size);
+    }
+
+    public static String formatFrequency(final int hertz) {
+        double value = hertz;
+        int index = 0;
+        while (value >= 1000 && index < FREQUENCY_UNITS.length - 1) {
+            value /= 1000;
+            index++;
+        }
+        return formatNumber(value) + " " + FREQUENCY_UNITS[index];
     }
 
     public static String formatNumber(final double value) {

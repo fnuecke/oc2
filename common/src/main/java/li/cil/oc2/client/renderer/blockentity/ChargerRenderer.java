@@ -21,7 +21,6 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
@@ -31,7 +30,7 @@ import javax.annotation.Nullable;
 public class ChargerRenderer implements BlockEntityRenderer<ChargerBlockEntity, ChargerRenderer.State> {
     public static final class State extends BlockEntityRenderState {
         private boolean hasEnergy;
-        private long gameTime;
+        private int ticks;
         private float partialTicks;
     }
 
@@ -71,9 +70,8 @@ public class ChargerRenderer implements BlockEntityRenderer<ChargerBlockEntity, 
                                    @Nullable final ModelFeatureRenderer.CrumblingOverlay crumbling) {
         BlockEntityRenderer.super.extractRenderState(charger, state, partialTicks, cameraPosition, crumbling);
 
-        final Level level = charger.getLevel();
         state.hasEnergy = charger.hasEnergy();
-        state.gameTime = level != null ? level.getGameTime() : 0;
+        state.ticks = Minecraft.getInstance().levelRenderer.ticks;
         state.partialTicks = partialTicks;
     }
 
@@ -83,11 +81,11 @@ public class ChargerRenderer implements BlockEntityRenderer<ChargerBlockEntity, 
             return;
         }
 
-        final long gameTime = state.gameTime;
+        final int ticks = state.ticks;
         final float partialTicks = state.partialTicks;
-        final float offset = (gameTime + partialTicks) * EFFECT_SPEED / 20f % (float) (Math.PI * 2);
+        final float offset = (ticks + partialTicks) * EFFECT_SPEED / 20f % (float) (Math.PI * 2);
 
-        Overlays.renderBox(stack, collector, INDICATOR_BOUNDS, INDICATOR_COLOR, INDICATOR_COLOR_BRIGHT, gameTime, partialTicks);
+        Overlays.renderBox(stack, collector, INDICATOR_BOUNDS, INDICATOR_COLOR, INDICATOR_COLOR_BRIGHT, ticks, partialTicks);
 
         stack.pushPose();
         stack.translate(0.5, 1.1, 0.5);

@@ -3,6 +3,7 @@
 package li.cil.oc2.gametest.neoforge;
 
 import li.cil.oc2.api.bus.device.DeviceTypes;
+import li.cil.oc2.common.Config;
 import li.cil.oc2.common.Constants;
 import li.cil.oc2.common.bus.device.data.BlockDeviceDataRegistry;
 import li.cil.oc2.common.bus.device.item.MemoryDevice;
@@ -10,6 +11,8 @@ import li.cil.oc2.common.item.Items;
 import li.cil.oc2.common.util.SerializationUtils;
 import li.cil.oc2.common.vm.AbstractVirtualMachine;
 import li.cil.oc2.common.vm.VMRunState;
+import li.cil.oc2.common.vm.VMRunner;
+import li.cil.oc2.common.vm.arch.AbstractArchitecture;
 import li.cil.oc2.common.vm.arch.R5Architecture;
 import li.cil.oc2.gametest.fixture.ComputerFixture;
 import li.cil.oc2.gametest.fixture.Hardware;
@@ -103,6 +106,26 @@ public final class VirtualMachineTests {
             .thenExecuteAfter(60, () -> {
                 computer.assertRunState(VMRunState.STOPPED, "after the processor was swapped");
                 computer.assertBootError(Constants.COMPUTER_ERROR_STATE_LOST, "a machine losing its state to a new architecture must say so");
+            })
+            .thenSucceed();
+    }
+
+    @GameTest(template = TEMPLATE_ID, timeoutTicks = 900)
+    @TestHolder
+    public static void swappingProcessorFrequencyStopsComputer(final GameTestHelper helper) {
+        final ComputerFixture computer = ComputerFixture.placePowered(helper, COMPUTER_POS);
+
+        helper.startSequence()
+            .thenExecuteAfter(20, () -> Hardware.installLinux(computer))
+            .thenExecuteAfter(20, computer::start)
+            .thenExecuteAfter(300, () -> {
+                computer.assertRunState(VMRunState.RUNNING, "precondition");
+                computer.uninstall(DeviceTypes.CPU.get());
+                computer.install(DeviceTypes.CPU.get(), Items.CPU_RISCV.get().withFrequency(new ItemStack(Items.CPU_RISCV.get()), Config.riscvCycleBudgetPerSecond / 2));
+            })
+            .thenExecuteAfter(60, () -> {
+                computer.assertRunState(VMRunState.STOPPED, "after the processor was swapped for a slower one");
+                computer.assertBootError(Constants.COMPUTER_ERROR_STATE_LOST, "a machine losing its clock rate must say so");
             })
             .thenSucceed();
     }
@@ -225,15 +248,116 @@ public final class VirtualMachineTests {
             .thenSucceed();
     }
 
+    @GameTest(template = TEMPLATE_ID, timeoutTicks = 900)
+    @TestHolder
+    public static void taggedProcessorAndMemoryAreApplied(final GameTestHelper helper) {
+        final int frequency = Config.riscvCycleBudgetPerSecond / 2;
+        final int capacity = 12 * Constants.MEGABYTE;
+        final ComputerFixture computer = ComputerFixture.placePowered(helper, COMPUTER_POS);
+
+        helper.startSequence()
+            .thenExecuteAfter(20, () -> computer
+                .install(DeviceTypes.CPU.get(), Items.CPU_RISCV.get().withFrequency(new ItemStack(Items.CPU_RISCV.get()), frequency))
+                .install(DeviceTypes.FLASH_MEMORY.get(), Items.FLASH_MEMORY.get().withData(BlockDeviceDataRegistry.FIRMWARE_RISCV.getId()))
+                .install(DeviceTypes.MEMORY.get(), Items.MEMORY_SMALL.get().withCapacity(capacity))
+                .install(DeviceTypes.HARD_DRIVE.get(), Items.HARD_DRIVE_LARGE.get().withData(BlockDeviceDataRegistry.SEDNA_LINUX.getId())))
+            .thenExecuteAfter(20, computer::start)
+            .thenExecuteAfter(100, () -> {
+                computer.assertRunState(VMRunState.RUNNING, "with a tagged processor and memory");
+                assertFrequency(computer, frequency, "after start");
+                final List<Integer> sizes = memorySizes(computer);
+                if (!sizes.equals(List.of(capacity))) {
+                    throw new GameTestAssertException(Component.literal("expected memory of " + capacity + " bytes, got " + sizes), 0);
+                }
+                computer.load(computer.save());
+            })
+            .thenExecuteAfter(20, () -> {
+                computer.assertRunState(VMRunState.RUNNING, "after reload");
+                assertFrequency(computer, frequency, "after reload");
+            })
+            .thenSucceed();
+    }
+
+    @GameTest(template = TEMPLATE_ID, timeoutTicks = 900)
+    @TestHolder
+    public static void slowProcessorRunsItsCycleBudget(final GameTestHelper helper) {
+        final int cyclesPerTick = 10;
+        final int ticks = 40;
+        final ComputerFixture computer = ComputerFixture.placePowered(helper, COMPUTER_POS);
+
+        final long[] start = new long[1];
+        helper.startSequence()
+            .thenExecuteAfter(20, () -> {
+                Hardware.installLinux(computer);
+                computer.uninstall(DeviceTypes.CPU.get());
+                computer.install(DeviceTypes.CPU.get(), Items.CPU_RISCV.get().withFrequency(new ItemStack(Items.CPU_RISCV.get()), cyclesPerTick * VMRunner.TICKS_PER_SECOND));
+            })
+            .thenExecuteAfter(20, computer::start)
+            .thenExecuteAfter(20, () -> {
+                computer.assertRunState(VMRunState.RUNNING, "with a slow processor");
+                start[0] = runnerCycles(computer);
+            })
+            .thenExecuteAfter(ticks, () -> {
+                final long elapsed = runnerCycles(computer) - start[0];
+                if (elapsed < (ticks - 2) * cyclesPerTick || elapsed > (ticks + 2) * cyclesPerTick) {
+                    throw new GameTestAssertException(Component.literal("expected about " + ticks * cyclesPerTick + " cycles, got " + elapsed), 0);
+                }
+            })
+            .thenSucceed();
+    }
+
     // --------------------------------------------------------------------- //
 
-    private static void zeroMemory(final ComputerFixture computer, final long address, final int length) {
+    private static AbstractArchitecture architecture(final ComputerFixture computer) {
         try {
             final Field architectureField = AbstractVirtualMachine.class.getDeclaredField("architecture");
             architectureField.setAccessible(true);
+            return (AbstractArchitecture) architectureField.get(computer.virtualMachine());
+        } catch (final ReflectiveOperationException e) {
+            throw new GameTestAssertException(Component.literal("could not access architecture: " + e), 0);
+        }
+    }
+
+    private static long runnerCycles(final ComputerFixture computer) {
+        try {
+            final Field runnerField = AbstractVirtualMachine.class.getDeclaredField("runner");
+            runnerField.setAccessible(true);
+            final Field cyclesField = VMRunner.class.getDeclaredField("cycles");
+            cyclesField.setAccessible(true);
+            return cyclesField.getLong(runnerField.get(computer.virtualMachine()));
+        } catch (final ReflectiveOperationException e) {
+            throw new GameTestAssertException(Component.literal("could not access runner cycles: " + e), 0);
+        }
+    }
+
+    private static void assertFrequency(final ComputerFixture computer, final int expected, final String what) {
+        final int actual = architecture(computer).getFrequency();
+        if (actual != expected) {
+            throw new GameTestAssertException(Component.literal(what + ": expected frequency " + expected + ", got " + actual), 0);
+        }
+    }
+
+    private static List<Integer> memorySizes(final MachineFixture machine) {
+        try {
+            final Field sizeField = MemoryDevice.class.getDeclaredField("size");
+            sizeField.setAccessible(true);
+            final List<Integer> sizes = new ArrayList<>();
+            for (final var device : machine.devices()) {
+                if (device instanceof MemoryDevice) {
+                    sizes.add(sizeField.getInt(device));
+                }
+            }
+            return sizes;
+        } catch (final ReflectiveOperationException e) {
+            throw new GameTestAssertException(Component.literal("could not access memory size: " + e), 0);
+        }
+    }
+
+    private static void zeroMemory(final ComputerFixture computer, final long address, final int length) {
+        try {
             final Field boardField = R5Architecture.class.getDeclaredField("board");
             boardField.setAccessible(true);
-            final R5Board board = (R5Board) boardField.get(architectureField.get(computer.virtualMachine()));
+            final R5Board board = (R5Board) boardField.get(architecture(computer));
             for (int offset = 0; offset < length; offset += 8) {
                 board.getMemoryMap().store(address + offset, 0, Sizes.SIZE_64_LOG2);
             }

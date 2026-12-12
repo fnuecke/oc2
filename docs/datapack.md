@@ -81,6 +81,12 @@ mount.
 This only affects the creative tab. A data pack or loot table can put an image on any medium, by setting the item's
 `minecraft:custom_data` to `{oc2:{image:"my_pack:block_devices/hdd/my_disk.bin"}}`.
 
+The capacity of a hard drive, floppy or flash memory can be set the same way, as `{oc2:{capacity:<bytes>}}`. It takes
+priority over the image size.
+
+The capacity is capped at `admin.storage.maxBlobCapacity`. Note that a medium keeps its capacity once it holds data.
+When the stored data is loaded, the capacity is set to the size of the data, replacing any other value.
+
 Note that firmware is what the processor starts executing when the computer powers on, so it must be
 code the installed processor can run.
 
@@ -165,3 +171,50 @@ Every loaded filter is applied and the results are merged, so packs add to the a
 a shipped one, e.g. `oc2:item_tag_filters/minecraft/common.json`, replaces it. Apart from the stack size, which is
 always sent, a path no filter names is not visible to
 programs.
+
+## RAM Sizes
+
+The capacity of a memory item can be set per item stack. This allows data packs to add sizes beyond the three
+built-in ones, e.g. through recipes or loot tables. The capacity is read from the item's `minecraft:custom_data`,
+as `{oc2:{capacity:<bytes>}}`. Without it, the item has the size configured in `vm.sizes`.
+
+Example, `/give @p oc2:memory_large[custom_data={oc2:{capacity:16777216}}]` gives a 16 MiB memory item.
+
+Capacities are capped at `admin.storage.maxBlobCapacity`. Note that installed memory also counts against
+`vm.maxAllocatedMemory`, which is shared by all computers.
+
+Memory uses energy per megabyte of capacity, see `energy.items.memoryEnergyPerMegabytePerTick`.
+
+## CPU Frequencies
+
+The clock rate of a processor can be set per item stack, in cycles per second (Hz). The clock rate is read from the
+item's `minecraft:custom_data`, as `{oc2:{frequency:<hertz>}}`. Without it, the processor runs at the configured
+`vm.riscvCycleBudgetPerSecond` or `vm.z80CycleBudgetPerSecond`.
+
+Example, a recipe for a 50 MHz RISC-V processor, as `data/my_pack/recipe/overclocked_cpu.json`:
+
+```json
+{
+    "type": "minecraft:crafting_shapeless",
+    "ingredients": [
+        { "item": "oc2:cpu_riscv" },
+        { "item": "minecraft:diamond" }
+    ],
+    "result": {
+        "id": "oc2:cpu_riscv",
+        "count": 1,
+        "components": {
+            "minecraft:custom_data": { "oc2": { "frequency": 50000000 } }
+        }
+    }
+}
+```
+
+Processors run at 20 Hz or more (i.e. at least one cycle per game tick). There's no upper limit. That said, a computer
+only runs for a fixed slice of time per tick, so a high clock rate cannot take more processing time than that.
+
+Energy use scales with the clock rate. A processor at twice the configured frequency uses twice the configured
+energy per tick, e.g. `energy.items.riscvCpuEnergyPerTick`. Processors slower than configured use the configured
+energy.
+
+Replacing the processor of a running computer with one that has a different clock rate stops the computer.

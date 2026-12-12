@@ -28,12 +28,7 @@ public class SlotItemHandler extends Slot {
 
     @Override
     public boolean mayPlace(final ItemStack stack) {
-        if (stack.isEmpty() || !itemHandler.isItemValid(index, stack)) {
-            return false;
-        }
-
-        final ItemStack existing = getItem();
-        return existing.isEmpty() || (ItemStack.isSameItemSameComponents(existing, stack) && existing.getCount() < getMaxStackSize(stack));
+        return !stack.isEmpty() && itemHandler.isItemValid(index, stack);
     }
 
     @Override

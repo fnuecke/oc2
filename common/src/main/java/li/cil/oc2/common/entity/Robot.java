@@ -557,7 +557,7 @@ public final class Robot extends Entity implements li.cil.oc2.api.capabilities.R
     // --------------------------------------------------------------------- //
 
     private int cpuEnergyPerTick() {
-        return Config.robotCpuEnergyPerTick(deviceItems.getArchitectureType().orElse(null));
+        return (int) Math.round(deviceItems.getCpuEnergyPerTick() * Config.robotCpuEnergyMultiplier);
     }
 
     @Environment(EnvType.CLIENT)
@@ -1015,6 +1015,11 @@ public final class Robot extends Entity implements li.cil.oc2.api.capabilities.R
         @Override
         protected boolean consumeEnergy(final int amount) {
             return !Config.robotsUseEnergy() || energy.consume(amount);
+        }
+
+        @Override
+        protected int getCpuFrequency() {
+            return deviceItems.getCpuFrequency();
         }
 
         @Override

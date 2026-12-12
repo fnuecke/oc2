@@ -9,7 +9,6 @@ import li.cil.oc2.common.inet.util.InternetUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import javax.annotation.Nullable;
 import java.net.InetAddress;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -35,12 +34,12 @@ public final class Config {
     public static int workerCount;
 
     @Path("vm")
-    @Min(1)
+    @Min(20)
     @Comment("Cycles a RISC-V computer may retire per second, i.e. its clock speed.")
     public static int riscvCycleBudgetPerSecond = 25_000_000;
 
     @Path("vm")
-    @Min(1)
+    @Min(20)
     @Comment("Cycles a Z80 computer may retire per second, i.e. its clock speed.")
     public static int z80CycleBudgetPerSecond = 4_000_000;
 
@@ -243,18 +242,18 @@ public final class Config {
     @ItemType(String.class)
     public static List<String> vxlanAllowedPeers = new ArrayList<>();
 
-    public static int cpuEnergyPerTick(@Nullable final ArchitectureType architecture) {
-        if (architecture == null) {
-            return 0;
-        }
+    public static int cpuFrequency(final ArchitectureType architecture) {
+        return switch (architecture) {
+            case RISCV -> riscvCycleBudgetPerSecond;
+            case Z80 -> z80CycleBudgetPerSecond;
+        };
+    }
+
+    public static int cpuEnergyPerTick(final ArchitectureType architecture) {
         return switch (architecture) {
             case RISCV -> riscvCpuEnergyPerTick;
             case Z80 -> z80CpuEnergyPerTick;
         };
-    }
-
-    public static int robotCpuEnergyPerTick(@Nullable final ArchitectureType architecture) {
-        return (int) Math.round(cpuEnergyPerTick(architecture) * robotCpuEnergyMultiplier);
     }
 
     public static boolean computersUseEnergy() {

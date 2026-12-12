@@ -52,9 +52,11 @@ public final class Items {
     public static final RegistrySupplier<NetworkCableItem> NETWORK_CABLE = register("network_cable", NetworkCableItem::new);
 
     public static final RegistrySupplier<CpuItem> CPU_RISCV = register("cpu_riscv", properties ->
-        new CpuItem(properties, ArchitectureType.RISCV));
+        new CpuItem(properties, ArchitectureType.RISCV, () -> Config.riscvCycleBudgetPerSecond));
     public static final RegistrySupplier<CpuItem> CPU_Z80 = register("cpu_z80", properties ->
-        new CpuItem(properties, ArchitectureType.Z80));
+        new CpuItem(properties, ArchitectureType.Z80, () -> Config.z80CycleBudgetPerSecond));
+    public static final RegistrySupplier<CpuItem> CPU_CREATIVE = register("cpu_creative", properties ->
+        new CpuItem(properties, ArchitectureType.RISCV, () -> 1_000_000_000));
 
     public static final RegistrySupplier<MemoryItem> MEMORY_SMALL = register("memory_small", properties ->
         new MemoryItem(properties, () -> Config.memorySmallSize));

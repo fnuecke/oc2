@@ -11,7 +11,7 @@ import java.text.DecimalFormat;
 
 public final class TextFormatUtils {
     private static final int SIZE_STEP = 1024;
-    private static final String[] SIZE_FORMAT = {"%dB", "%dKB", "%dMB", "%dGB", "%dTB"};
+    private static final String[] SIZE_FORMAT = {"%d B", "%d KB", "%d MB", "%d GB", "%d TB"};
     private static final String[] FREQUENCY_UNITS = {"Hz", "kHz", "MHz", "GHz"};
     private static final DecimalFormat DECIMAL_FORMAT = new DecimalFormat("#.##");
 

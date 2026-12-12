@@ -2,7 +2,9 @@
 
 package li.cil.oc2.gametest.neoforge;
 
+import li.cil.oc2.common.Config;
 import li.cil.oc2.common.blockentity.BlockEntities;
+import li.cil.oc2.common.item.CpuItem;
 import li.cil.oc2.common.item.Items;
 import li.cil.oc2.common.item.NetworkInterfaceCardItem;
 import li.cil.oc2.common.util.ItemStackUtils;
@@ -114,6 +116,53 @@ public final class ItemDataTests {
         }
         if (ItemStackUtils.getBlockEntityDataTag(stack).getInt(KEY) != 2) {
             throw new GameTestAssertException("mod data leaked into block entity data");
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void processorFrequencyDefaultsToConfig(final GameTestHelper helper) {
+        final CpuItem item = Items.CPU_Z80.get();
+        final ItemStack stack = new ItemStack(item);
+
+        if (item.getFrequency(stack) != Config.z80CycleBudgetPerSecond) {
+            throw new GameTestAssertException("an untagged processor should run at the configured frequency, got " + item.getFrequency(stack));
+        }
+        if (item.getEnergyPerTick(stack) != Config.z80CpuEnergyPerTick) {
+            throw new GameTestAssertException("an untagged processor should use the configured energy, got " + item.getEnergyPerTick(stack));
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void processorFrequencyTagScalesEnergy(final GameTestHelper helper) {
+        final CpuItem item = Items.CPU_RISCV.get();
+        final int frequency = 50_000_000;
+        final ItemStack stack = item.withFrequency(new ItemStack(item), frequency);
+        final int energy = (int) Math.round(Config.riscvCpuEnergyPerTick * (double) frequency / Config.riscvCycleBudgetPerSecond);
+
+        if (item.getFrequency(stack) != frequency) {
+            throw new GameTestAssertException("the frequency tag was not applied, got " + item.getFrequency(stack));
+        }
+        if (item.getEnergyPerTick(stack) != energy) {
+            throw new GameTestAssertException("energy should scale with frequency, got " + item.getEnergyPerTick(stack));
+        }
+        if (!item.getName(stack).getString().contains("50 MHz")) {
+            throw new GameTestAssertException("the name should show the frequency, got " + item.getName(stack).getString());
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE)
+    public static void processorFrequencyTagHasALowerBound(final GameTestHelper helper) {
+        final CpuItem item = Items.CPU_Z80.get();
+        final ItemStack stack = item.withFrequency(new ItemStack(item), 1);
+
+        if (item.getFrequency(stack) != 20) {
+            throw new GameTestAssertException("a frequency below one cycle per tick should be raised, got " + item.getFrequency(stack));
+        }
+        if (item.getEnergyPerTick(stack) != Config.z80CpuEnergyPerTick) {
+            throw new GameTestAssertException("a slow processor should use the configured energy, got " + item.getEnergyPerTick(stack));
         }
         helper.succeed();
     }

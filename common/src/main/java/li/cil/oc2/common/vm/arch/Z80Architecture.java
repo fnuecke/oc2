@@ -56,8 +56,6 @@ public final class Z80Architecture extends AbstractArchitecture {
         }
         mlapiAdapter.getInterrupt().set(MLAPI_INTERRUPT, board.getInterruptController());
 
-        board.getCpu().setFrequency(li.cil.oc2.common.Config.z80CycleBudgetPerSecond);
-
         final ByteBuffer romData = ByteBuffer.wrap(bootRom).order(ByteOrder.LITTLE_ENDIAN);
         board.setBootRom(new FlashMemoryDevice(romData, true));
 
@@ -78,6 +76,11 @@ public final class Z80Architecture extends AbstractArchitecture {
     @Override
     public int getFrequency() {
         return board.getCpu().getFrequency();
+    }
+
+    @Override
+    public void setFrequency(final int value) {
+        board.getCpu().setFrequency(value);
     }
 
     @Override

@@ -67,6 +67,7 @@ public abstract class AbstractVirtualMachine implements VirtualMachine, VirtualM
 
         busController.onArchitectureChanged.add(this::handleArchitectureChanged);
         busController.onAfterDeviceScan.add(this::handleAfterDeviceScan);
+        busController.onAfterBusScan.add(this::handleAfterBusScan);
         busController.onSaving.add(this::joinWorkerThread);
     }
 
@@ -290,6 +291,8 @@ public abstract class AbstractVirtualMachine implements VirtualMachine, VirtualM
 
     protected abstract boolean consumeEnergy(final int amount, final boolean simulate);
 
+    protected abstract int getCpuFrequency();
+
     protected void handleBusStateChanged(final CommonDeviceBusController.BusState value) {
     }
 
@@ -364,6 +367,7 @@ public abstract class AbstractVirtualMachine implements VirtualMachine, VirtualM
             case RISCV -> new R5Architecture(config);
             case Z80 -> new Z80Architecture(config);
         };
+        architecture.setFrequency(getCpuFrequency());
 
         applyPendingState(architecture);
 
@@ -447,6 +451,7 @@ public abstract class AbstractVirtualMachine implements VirtualMachine, VirtualM
         // May have a valid runner after load. In which case we just had to wait for
         // bus setup and devices to load. So we can keep using it.
         if (runner == null) {
+            architecture.setFrequency(getCpuFrequency());
             try {
                 architecture.boot();
             } catch (final IllegalStateException e) {
@@ -543,6 +548,12 @@ public abstract class AbstractVirtualMachine implements VirtualMachine, VirtualM
 
         if (runState == VMRunState.RUNNING) {
             runState = VMRunState.LOADING_DEVICES;
+        }
+    }
+
+    private void handleAfterBusScan() {
+        if (runner != null && architecture.getFrequency() != getCpuFrequency()) {
+            error(Component.translatable(Constants.COMPUTER_ERROR_STATE_LOST));
         }
     }
 

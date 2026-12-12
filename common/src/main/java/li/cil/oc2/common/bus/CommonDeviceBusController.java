@@ -37,6 +37,7 @@ public class CommonDeviceBusController implements DeviceBusController {
 
     public final ParameterizedEvent<ArchitectureType> onArchitectureChanged = new ParameterizedEvent<>();
     public final Event onAfterDeviceScan = new Event();
+    public final Event onAfterBusScan = new Event();
     public final Event onSaving = new Event();
 
     private final DeviceBusElement root;
@@ -195,6 +196,7 @@ public class CommonDeviceBusController implements DeviceBusController {
     }
 
     protected void onAfterBusScan() {
+        onAfterBusScan.run();
     }
 
     public void onSaving() {

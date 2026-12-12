@@ -76,12 +76,23 @@ public abstract class AbstractVMItemStackHandlers implements VMItemStackHandlers
         return true;
     }
 
-    public Optional<ArchitectureType> getArchitectureType() {
+    public Optional<ItemStack> getCpu() {
         return getItemHandler(DeviceTypes.CPU.get())
             .filter(handler -> handler.getSlots() > 0)
             .map(handler -> handler.getStackInSlot(0))
-            .filter(stack -> stack.getItem() instanceof CpuItem)
-            .map(stack -> ((CpuItem) stack.getItem()).getArchitectureType());
+            .filter(stack -> stack.getItem() instanceof CpuItem);
+    }
+
+    public Optional<ArchitectureType> getArchitectureType() {
+        return getCpu().map(stack -> ((CpuItem) stack.getItem()).getArchitectureType());
+    }
+
+    public int getCpuFrequency() {
+        return getCpu().map(stack -> ((CpuItem) stack.getItem()).getFrequency(stack)).orElse(0);
+    }
+
+    public int getCpuEnergyPerTick() {
+        return getCpu().map(stack -> ((CpuItem) stack.getItem()).getEnergyPerTick(stack)).orElse(0);
     }
 
     public Collection<Device> getDevices() {

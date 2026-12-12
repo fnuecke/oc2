@@ -22,9 +22,9 @@ import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class VMRunner implements Runnable {
-    private static final Logger LOGGER = LogManager.getLogger(VMRunner.class);
+    public static final int TICKS_PER_SECOND = 20;
 
-    private static final int TICKS_PER_SECOND = 20;
+    private static final Logger LOGGER = LogManager.getLogger(VMRunner.class);
     private static final int TIMESLICE_IN_MS = 500 / TICKS_PER_SECOND;
     private static ExecutorService vmRunners;
     private static boolean lockstep;
@@ -168,7 +168,7 @@ public class VMRunner implements Runnable {
             final long start = System.currentTimeMillis();
 
             final int cycleBudget = getCyclesPerTick();
-            final int cyclesPerStep = 1_000;
+            final int cyclesPerStep = Math.min(1_000, cycleBudget);
 
             // We run a good number of cycles each tick. We also want a time based limit, but
             // checking that each cycle would be an insane amount of overhead; so we break up

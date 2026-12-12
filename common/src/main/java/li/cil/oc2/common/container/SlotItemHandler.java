@@ -27,10 +27,7 @@ public class SlotItemHandler extends Slot {
 
     @Override
     public boolean mayPlace(final ItemStack stack) {
-        if (stack.isEmpty()) {
-            return false;
-        }
-        return itemHandler.insertItem(index, stack, true).getCount() < stack.getCount();
+        return !stack.isEmpty() && itemHandler.isItemValid(index, stack);
     }
 
     @Override
@@ -55,12 +52,6 @@ public class SlotItemHandler extends Slot {
         return itemHandler instanceof final ItemStackHandler handler
             ? handler.getSlotLimit(index)
             : super.getMaxStackSize();
-    }
-
-    @Override
-    public int getMaxStackSize(final ItemStack stack) {
-        final ItemStack remainder = itemHandler.insertItem(index, stack.copyWithCount(stack.getMaxStackSize()), true);
-        return stack.getMaxStackSize() - remainder.getCount() + getItem().getCount();
     }
 
     @Override

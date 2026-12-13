@@ -26,6 +26,7 @@ public class VMRunner implements Runnable {
 
     private static final Logger LOGGER = LogManager.getLogger(VMRunner.class);
     private static final int TIMESLICE_IN_MS = 500 / TICKS_PER_SECOND;
+    private static final int MAX_BACKLOG_IN_TICKS = 2;
     private static ExecutorService vmRunners;
     private static boolean lockstep;
 
@@ -69,7 +70,8 @@ public class VMRunner implements Runnable {
     public void tick() {
         architecture.tickDynamicDevices();
 
-        cycleLimit += getCyclesPerTick();
+        final int cyclesPerTick = getCyclesPerTick();
+        cycleLimit = Math.min(cycleLimit + cyclesPerTick, cycles + (long) MAX_BACKLOG_IN_TICKS * cyclesPerTick);
 
         if (lockstep) {
             timeQuotaInMillis.set(Integer.MAX_VALUE);

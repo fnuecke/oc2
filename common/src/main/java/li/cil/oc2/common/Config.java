@@ -43,6 +43,12 @@ public final class Config {
     @Comment("Cycles a Z80 computer may retire per second, i.e. its clock speed.")
     public static int z80CycleBudgetPerSecond = 4_000_000;
 
+    @Path("vm")
+    @Min(0)
+    @Max(4000) // Sent to clients in one packet, 240 bytes per row.
+    @Comment("Rows of output a terminal keeps for scrolling back. Zero disables the scrollback.")
+    public static int terminalScrollbackLines = 1000;
+
     @Path("vm.sizes")
     @Min(1)
     @Comment("Capacity of small memory, in bytes.")

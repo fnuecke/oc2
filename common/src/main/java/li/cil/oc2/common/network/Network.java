@@ -36,6 +36,8 @@ public final class Network {
     public static void initialize() {
         registerMessage(ComputerTerminalOutputMessage.class, ComputerTerminalOutputMessage::new, NetworkManager.serverToClient());
         registerMessage(ComputerTerminalInputMessage.class, ComputerTerminalInputMessage::new, NetworkManager.clientToServer());
+        registerMessage(ComputerTerminalScrollMessage.ToServer.class, ComputerTerminalScrollMessage.ToServer::new, NetworkManager.clientToServer());
+        registerMessage(ComputerTerminalScrollMessage.ToClient.class, ComputerTerminalScrollMessage.ToClient::new, NetworkManager.serverToClient());
         registerMessage(ComputerRunStateMessage.class, ComputerRunStateMessage::new, NetworkManager.serverToClient());
         registerMessage(ComputerBusStateMessage.class, ComputerBusStateMessage::new, NetworkManager.serverToClient());
         registerMessage(ComputerBootErrorMessage.class, ComputerBootErrorMessage::new, NetworkManager.serverToClient());
@@ -45,6 +47,8 @@ public final class Network {
 
         registerMessage(RobotTerminalOutputMessage.class, RobotTerminalOutputMessage::new, NetworkManager.serverToClient());
         registerMessage(RobotTerminalInputMessage.class, RobotTerminalInputMessage::new, NetworkManager.clientToServer());
+        registerMessage(RobotTerminalScrollMessage.ToServer.class, RobotTerminalScrollMessage.ToServer::new, NetworkManager.clientToServer());
+        registerMessage(RobotTerminalScrollMessage.ToClient.class, RobotTerminalScrollMessage.ToClient::new, NetworkManager.serverToClient());
         registerMessage(RobotRunStateMessage.class, RobotRunStateMessage::new, NetworkManager.serverToClient());
         registerMessage(RobotBusStateMessage.class, RobotBusStateMessage::new, NetworkManager.serverToClient());
         registerMessage(RobotBootErrorMessage.class, RobotBootErrorMessage::new, NetworkManager.serverToClient());
@@ -87,6 +91,9 @@ public final class Network {
         registerMessage(TerminalConfigurationMessage.ToClient.class, TerminalConfigurationMessage.ToClient::new, NetworkManager.serverToClient());
         registerMessage(TerminalConfigurationMessage.ToServer.class, TerminalConfigurationMessage.ToServer::new, NetworkManager.clientToServer());
         registerMessage(TerminalInputMessage.class, TerminalInputMessage::new, NetworkManager.clientToServer());
+        registerMessage(TerminalScrollMessage.ToServer.class, TerminalScrollMessage.ToServer::new, NetworkManager.clientToServer());
+        registerMessage(TerminalScrollMessage.ToClient.class, TerminalScrollMessage.ToClient::new, NetworkManager.serverToClient());
+        registerMessage(TerminalSnapshotRequestMessage.class, TerminalSnapshotRequestMessage::new, NetworkManager.clientToServer());
         registerMessage(TerminalOutputMessage.class, TerminalOutputMessage::new, NetworkManager.serverToClient());
 
         registerMessage(KeyboardKeepAliveMessage.class, KeyboardKeepAliveMessage::new, NetworkManager.clientToServer());

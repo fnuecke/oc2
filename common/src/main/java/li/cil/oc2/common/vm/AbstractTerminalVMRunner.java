@@ -51,6 +51,37 @@ public abstract class AbstractTerminalVMRunner extends VMRunner {
         flushPendingOutput();
     }
 
+    public void flushPendingOutput() {
+        final byte[] first = pendingOutput.poll();
+        if (first == null) {
+            return;
+        }
+
+        if (pendingOutput.isEmpty()) {
+            sendTerminalUpdateToClient(ByteBuffer.wrap(first));
+            return;
+        }
+
+        final ArrayList<byte[]> chunks = new ArrayList<>();
+        chunks.add(first);
+
+        int length = first.length;
+        byte[] chunk;
+        while ((chunk = pendingOutput.poll()) != null) {
+            chunks.add(chunk);
+            length += chunk.length;
+        }
+
+        final byte[] merged = new byte[length];
+        int offset = 0;
+        for (final byte[] value : chunks) {
+            System.arraycopy(value, 0, merged, offset, value.length);
+            offset += value.length;
+        }
+
+        sendTerminalUpdateToClient(ByteBuffer.wrap(merged));
+    }
+
     @Override
     protected void handleBeforeRun() {
         super.handleBeforeRun();
@@ -89,40 +120,9 @@ public abstract class AbstractTerminalVMRunner extends VMRunner {
             output[i] = outputBuffer.dequeueByte();
         }
 
-        terminal.putOutput(ByteBuffer.wrap(output));
-        pendingOutput.add(output);
-    }
-
-    // --------------------------------------------------------------------- //
-
-    private void flushPendingOutput() {
-        final byte[] first = pendingOutput.poll();
-        if (first == null) {
-            return;
+        synchronized (terminal) {
+            terminal.putOutput(ByteBuffer.wrap(output));
+            pendingOutput.add(output);
         }
-
-        if (pendingOutput.isEmpty()) {
-            sendTerminalUpdateToClient(ByteBuffer.wrap(first));
-            return;
-        }
-
-        final ArrayList<byte[]> chunks = new ArrayList<>();
-        chunks.add(first);
-
-        int length = first.length;
-        byte[] chunk;
-        while ((chunk = pendingOutput.poll()) != null) {
-            chunks.add(chunk);
-            length += chunk.length;
-        }
-
-        final byte[] merged = new byte[length];
-        int offset = 0;
-        for (final byte[] value : chunks) {
-            System.arraycopy(value, 0, merged, offset, value.length);
-            offset += value.length;
-        }
-
-        sendTerminalUpdateToClient(ByteBuffer.wrap(merged));
     }
 }

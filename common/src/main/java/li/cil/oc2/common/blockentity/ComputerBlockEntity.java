@@ -159,6 +159,29 @@ public final class ComputerBlockEntity extends ModBlockEntity implements Termina
         updateTerminalRecipients();
     }
 
+    public void setTerminalScrollAnchor(final ServerPlayer source, final long anchor) {
+        synchronized (terminal) {
+            virtualMachine.flushTerminalOutput();
+            terminal.setScrollAnchor(anchor);
+            final ComputerTerminalScrollMessage.ToClient message = new ComputerTerminalScrollMessage.ToClient(this, terminal.getScrollAnchor());
+            for (final ServerPlayer player : terminalRecipients) {
+                if (player != source) {
+                    Network.sendToClient(message, player);
+                }
+            }
+        }
+        setChanged();
+    }
+
+    public void handleTerminalSnapshotRequest(final ServerPlayer player) {
+        synchronized (terminal) {
+            if (terminalRecipients.contains(player)) {
+                virtualMachine.flushTerminalOutput();
+                sendTerminalSnapshot(player);
+            }
+        }
+    }
+
     public void removeTerminalUser(final Player player) {
         terminalUsers.remove(player);
         updateTerminalRecipients();
@@ -276,6 +299,7 @@ public final class ComputerBlockEntity extends ModBlockEntity implements Termina
     public void removeComponentsFromTag(final CompoundTag tag) {
         tag.remove(STATE_TAG_NAME);
         tag.remove(TERMINAL_TAG_NAME);
+        tag.remove(TerminalUtils.SCROLLBACK_TAG_NAME);
         tag.remove(ENERGY_TAG_NAME);
         tag.remove(BUS_ELEMENT_TAG_NAME);
         tag.remove(ITEMS_TAG_NAME);
@@ -290,6 +314,7 @@ public final class ComputerBlockEntity extends ModBlockEntity implements Termina
             tag.put(STATE_TAG_NAME, virtualMachine.serialize());
             synchronized (terminal) {
                 tag.put(TERMINAL_TAG_NAME, NBTSerialization.serialize(terminal));
+                TerminalUtils.saveScrollback(terminal, tag);
             }
         }
 
@@ -306,6 +331,7 @@ public final class ComputerBlockEntity extends ModBlockEntity implements Termina
         energy.deserializeNBT(tag.getCompound(ENERGY_TAG_NAME));
         virtualMachine.deserialize(tag.getCompound(STATE_TAG_NAME));
         NBTSerialization.deserialize(tag.getCompound(TERMINAL_TAG_NAME), terminal);
+        TerminalUtils.loadScrollback(terminal, tag);
 
         // Client-visible state, only present in the tag produced by getUpdateTag().
         if (tag.contains(AbstractVirtualMachine.BUS_STATE_TAG_NAME)) {
@@ -350,6 +376,7 @@ public final class ComputerBlockEntity extends ModBlockEntity implements Termina
         super.loadClient();
 
         terminal.setDisplayOnly(true);
+        Network.sendToServer(new TerminalSnapshotRequestMessage(this));
     }
 
     @Override
@@ -419,14 +446,26 @@ public final class ComputerBlockEntity extends ModBlockEntity implements Termina
             }
         }
 
-        final List<ServerPlayer> previous = terminalRecipients;
-        terminalRecipients = List.copyOf(players);
+        synchronized (terminal) {
+            virtualMachine.flushTerminalOutput();
 
-        for (final ServerPlayer player : terminalRecipients) {
-            if (!previous.contains(player)) {
-                player.connection.send(ClientboundBlockEntityDataPacket.create(this));
+            final List<ServerPlayer> previous = terminalRecipients;
+            terminalRecipients = List.copyOf(players);
+
+            for (final ServerPlayer player : terminalRecipients) {
+                if (!previous.contains(player)) {
+                    sendTerminalSnapshot(player);
+                }
             }
         }
+    }
+
+    private void sendTerminalSnapshot(final ServerPlayer player) {
+        player.connection.send(ClientboundBlockEntityDataPacket.create(this, (blockEntity, registries) -> {
+            final CompoundTag tag = getUpdateTag(registries);
+            TerminalUtils.saveScrollback(terminal, tag);
+            return tag;
+        }));
     }
 
     private void sendToTerminalRecipients(final AbstractMessage message) {

@@ -10,6 +10,7 @@ import li.cil.oc2.common.network.message.OpenRobotInventoryMessage;
 import li.cil.oc2.common.network.message.OpenRobotTerminalMessage;
 import li.cil.oc2.common.network.message.RobotPowerMessage;
 import li.cil.oc2.common.network.message.RobotTerminalInputMessage;
+import li.cil.oc2.common.network.message.RobotTerminalScrollMessage;
 import li.cil.oc2.common.vm.PowerAction;
 import li.cil.oc2.common.vm.VirtualMachine;
 import li.cil.oc2.common.vm.device.Terminal;
@@ -64,6 +65,11 @@ public abstract class AbstractRobotContainer extends AbstractMachineTerminalCont
     @Override
     public void sendTerminalInputToServer(final ByteBuffer input) {
         Network.sendToServer(new RobotTerminalInputMessage(robot, input));
+    }
+
+    @Override
+    public void sendTerminalScrollToServer(final long anchor) {
+        Network.sendToServer(new RobotTerminalScrollMessage.ToServer(robot, anchor));
     }
 
     @Override

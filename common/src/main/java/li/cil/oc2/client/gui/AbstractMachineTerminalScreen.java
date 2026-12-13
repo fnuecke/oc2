@@ -27,7 +27,8 @@ public abstract class AbstractMachineTerminalScreen<T extends AbstractMachineTer
         this.terminalWidget = new TerminalWidget(container.getTerminal(),
             () -> container.getVirtualMachine().isRunning(),
             () -> container.getVirtualMachine().getError(),
-            container::sendTerminalInputToServer);
+            container::sendTerminalInputToServer,
+            container::sendTerminalScrollToServer);
     }
 
     // --------------------------------------------------------------------- //

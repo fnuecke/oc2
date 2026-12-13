@@ -288,7 +288,7 @@ public final class Robot extends Entity implements li.cil.oc2.api.capabilities.R
 
     public void openTerminalScreen(final ServerPlayer player) {
         // For full terminal snapshot.
-        Network.sendToClient(new RobotInitializationMessage(this), player);
+        Network.sendToClient(createInitializationMessage(true), player);
 
         RobotTerminalContainer.createServer(this, energy, virtualMachine.getBusController(), player);
     }
@@ -305,6 +305,26 @@ public final class Robot extends Entity implements li.cil.oc2.api.capabilities.R
     public void removeTerminalUser(final Player player) {
         terminalUsers.remove(player);
         updateTerminalRecipients();
+    }
+
+    public RobotInitializationMessage createInitializationMessage(final boolean includeScrollback) {
+        synchronized (terminal) {
+            virtualMachine.flushTerminalOutput();
+            return new RobotInitializationMessage(this, includeScrollback);
+        }
+    }
+
+    public void setTerminalScrollAnchor(final ServerPlayer source, final long anchor) {
+        synchronized (terminal) {
+            virtualMachine.flushTerminalOutput();
+            terminal.setScrollAnchor(anchor);
+            final RobotTerminalScrollMessage.ToClient message = new RobotTerminalScrollMessage.ToClient(this, terminal.getScrollAnchor());
+            for (final ServerPlayer player : terminalRecipients) {
+                if (player != source) {
+                    Network.sendToClient(message, player);
+                }
+            }
+        }
     }
 
     @Override
@@ -490,6 +510,7 @@ public final class Robot extends Entity implements li.cil.oc2.api.capabilities.R
             tag.put(STATE_TAG_NAME, virtualMachine.serialize());
             synchronized (terminal) {
                 tag.put(TERMINAL_TAG_NAME, NBTSerialization.serialize(terminal));
+                TerminalUtils.saveScrollback(terminal, tag);
             }
         }
 
@@ -513,6 +534,7 @@ public final class Robot extends Entity implements li.cil.oc2.api.capabilities.R
     protected void readAdditionalSaveData(final CompoundTag tag) {
         virtualMachine.deserialize(tag.getCompound(STATE_TAG_NAME));
         NBTSerialization.deserialize(tag.getCompound(TERMINAL_TAG_NAME), terminal);
+        TerminalUtils.loadScrollback(terminal, tag);
         actionProcessor.deserialize(tag.getCompound(COMMAND_PROCESSOR_TAG_NAME));
         busElement.deserialize(tag.getCompound(BUS_ELEMENT_TAG_NAME));
         final HolderLookup.Provider registries = level().registryAccess();

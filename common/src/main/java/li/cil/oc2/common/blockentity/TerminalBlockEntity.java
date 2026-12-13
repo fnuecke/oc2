@@ -8,10 +8,13 @@ import li.cil.oc2.common.network.Network;
 import li.cil.oc2.common.network.message.AbstractMessage;
 import li.cil.oc2.common.network.message.TerminalConfigurationMessage;
 import li.cil.oc2.common.network.message.TerminalOutputMessage;
+import li.cil.oc2.common.network.message.TerminalScrollMessage;
+import li.cil.oc2.common.network.message.TerminalSnapshotRequestMessage;
 import li.cil.oc2.common.network.message.TerminalStateMessage;
 import li.cil.oc2.common.serial.BufferedSerialDevice;
 import li.cil.oc2.common.serial.SerialEndpoint;
 import li.cil.oc2.common.serialization.NBTSerialization;
+import li.cil.oc2.common.util.TerminalUtils;
 import li.cil.oc2.common.util.TickUtils;
 import li.cil.oc2.common.vm.device.Terminal;
 import net.minecraft.core.BlockPos;
@@ -87,6 +90,24 @@ public final class TerminalBlockEntity extends ModBlockEntity implements Tickabl
         sendToRecipients(new TerminalConfigurationMessage.ToClient(this, endpoint.getAddress(), endpoint.getBaudRate()));
     }
 
+    public void setTerminalScrollAnchor(final ServerPlayer source, final long anchor) {
+        terminal.setScrollAnchor(anchor);
+        setChanged();
+
+        final TerminalScrollMessage.ToClient message = new TerminalScrollMessage.ToClient(this, terminal.getScrollAnchor());
+        for (final ServerPlayer recipient : recipients) {
+            if (recipient != source) {
+                Network.sendToClient(message, recipient);
+            }
+        }
+    }
+
+    public void handleTerminalSnapshotRequest(final ServerPlayer player) {
+        if (recipients.contains(player)) {
+            sendTerminalSnapshot(player);
+        }
+    }
+
     public void setConfigurationClient(final int address, final int baudRate) {
         endpoint.setConfiguration(address, baudRate);
     }
@@ -139,12 +160,19 @@ public final class TerminalBlockEntity extends ModBlockEntity implements Tickabl
         return tag;
     }
 
+    @SuppressWarnings("deprecation")
+    @Override
+    public void removeComponentsFromTag(final CompoundTag tag) {
+        tag.remove(TerminalUtils.SCROLLBACK_TAG_NAME);
+    }
+
     @Override
     protected void saveAdditional(final CompoundTag tag, final HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
 
         synchronized (terminal) {
             tag.put(TERMINAL_TAG_NAME, NBTSerialization.serialize(terminal));
+            TerminalUtils.saveScrollback(terminal, tag);
         }
         endpoint.save(tag);
     }
@@ -154,6 +182,7 @@ public final class TerminalBlockEntity extends ModBlockEntity implements Tickabl
         super.loadAdditional(tag, registries);
 
         NBTSerialization.deserialize(tag.getCompound(TERMINAL_TAG_NAME), terminal);
+        TerminalUtils.loadScrollback(terminal, tag);
         endpoint.load(tag);
         isConnected = tag.getBoolean(IS_CONNECTED_TAG_NAME);
     }
@@ -172,6 +201,7 @@ public final class TerminalBlockEntity extends ModBlockEntity implements Tickabl
         super.loadClient();
 
         terminal.setDisplayOnly(true);
+        Network.sendToServer(new TerminalSnapshotRequestMessage(this));
     }
 
     // --------------------------------------------------------------------- //
@@ -255,9 +285,19 @@ public final class TerminalBlockEntity extends ModBlockEntity implements Tickabl
 
         for (final ServerPlayer recipient : this.recipients) {
             if (!previous.contains(recipient)) {
-                recipient.connection.send(ClientboundBlockEntityDataPacket.create(this));
+                sendTerminalSnapshot(recipient);
             }
         }
+    }
+
+    private void sendTerminalSnapshot(final ServerPlayer player) {
+        player.connection.send(ClientboundBlockEntityDataPacket.create(this, (blockEntity, registries) -> {
+            final CompoundTag tag = getUpdateTag(registries);
+            synchronized (terminal) {
+                TerminalUtils.saveScrollback(terminal, tag);
+            }
+            return tag;
+        }));
     }
 
     private void sendToRecipients(final AbstractMessage message) {

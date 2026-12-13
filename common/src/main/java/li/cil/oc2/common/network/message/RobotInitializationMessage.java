@@ -7,6 +7,7 @@ import li.cil.oc2.common.bus.CommonDeviceBusController;
 import li.cil.oc2.common.entity.Robot;
 import li.cil.oc2.common.network.MessageUtils;
 import li.cil.oc2.common.serialization.NBTSerialization;
+import li.cil.oc2.common.util.TerminalUtils;
 import li.cil.oc2.common.vm.VMRunState;
 import li.cil.oc2.common.vm.device.Terminal;
 import net.minecraft.nbt.CompoundTag;
@@ -24,10 +25,12 @@ public final class RobotInitializationMessage extends AbstractMessage {
     @Nullable
     private Component bootError;
     private CompoundTag terminal;
+    @Nullable
+    private CompoundTag scrollback;
 
     // --------------------------------------------------------------------- //
 
-    public RobotInitializationMessage(final Robot robot) {
+    public RobotInitializationMessage(final Robot robot, final boolean includeScrollback) {
         this.entityId = robot.getId();
         this.busState = robot.getVirtualMachine().getBusState();
         this.runState = robot.getVirtualMachine().getRunState();
@@ -35,6 +38,10 @@ public final class RobotInitializationMessage extends AbstractMessage {
         final Terminal robotTerminal = robot.getTerminal();
         synchronized (robotTerminal) {
             this.terminal = NBTSerialization.serialize(robotTerminal);
+            if (includeScrollback) {
+                this.scrollback = new CompoundTag();
+                TerminalUtils.saveScrollback(robotTerminal, scrollback);
+            }
         }
     }
 
@@ -51,6 +58,7 @@ public final class RobotInitializationMessage extends AbstractMessage {
         runState = buffer.readEnum(VMRunState.class);
         bootError = ComponentSerialization.OPTIONAL_STREAM_CODEC.decode(buffer).orElse(null);
         terminal = buffer.readNbt();
+        scrollback = buffer.readNbt();
     }
 
     @Override
@@ -60,6 +68,7 @@ public final class RobotInitializationMessage extends AbstractMessage {
         buffer.writeEnum(runState);
         ComponentSerialization.OPTIONAL_STREAM_CODEC.encode(buffer, Optional.ofNullable(bootError));
         buffer.writeNbt(terminal);
+        buffer.writeNbt(scrollback);
     }
 
     // --------------------------------------------------------------------- //
@@ -72,6 +81,9 @@ public final class RobotInitializationMessage extends AbstractMessage {
                 robot.getVirtualMachineClientState().setRunStateClient(runState);
                 robot.getVirtualMachineClientState().setBootErrorClient(bootError);
                 NBTSerialization.deserialize(terminal, robot.getTerminal());
+                if (scrollback != null) {
+                    TerminalUtils.loadScrollback(robot.getTerminal(), scrollback);
+                }
             });
     }
 }

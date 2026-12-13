@@ -188,8 +188,8 @@ public final class TerminalRenderer implements Terminal.Listener, AutoCloseable 
         int backgroundColor = 0;
 
         float tx = 0f;
-        for (int col = 0, index = row * WIDTH; col < WIDTH; col++, index++) {
-            final int cell = terminal.getCell(index);
+        for (int col = 0; col < WIDTH; col++) {
+            final int cell = terminal.getDisplayCell(row, col);
 
             final int background = resolveColor(getBackgroundColorIndex(cell), isBackgroundBright(cell), isDim(cell));
 
@@ -230,8 +230,8 @@ public final class TerminalRenderer implements Terminal.Listener, AutoCloseable 
 
     private void renderForeground(final Matrix4f matrix, final BufferBuilder buffer, final int row) {
         float tx = 0f;
-        for (int col = 0, index = row * WIDTH; col < WIDTH; col++, index++) {
-            final int cell = terminal.getCell(index);
+        for (int col = 0; col < WIDTH; col++) {
+            final int cell = terminal.getDisplayCell(row, col);
 
             if (isVisible(cell)) {
                 final int foreground = resolveColor(getForegroundColorIndex(cell), isForegroundBright(cell), isDim(cell));
@@ -327,7 +327,7 @@ public final class TerminalRenderer implements Terminal.Listener, AutoCloseable 
     }
 
     static boolean shouldRenderCursor(final Terminal terminal) {
-        return terminal.isCursorVisible() && (System.currentTimeMillis() + terminal.hashCode()) % 1000 > 500;
+        return terminal.isCursorVisible() && terminal.getScrollOffset() == 0 && (System.currentTimeMillis() + terminal.hashCode()) % 1000 > 500;
     }
 
     @VisibleForTesting

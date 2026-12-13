@@ -19,4 +19,6 @@ public abstract class AbstractMachineTerminalContainer extends AbstractMachineCo
     public abstract Terminal getTerminal();
 
     public abstract void sendTerminalInputToServer(final ByteBuffer input);
+
+    public abstract void sendTerminalScrollToServer(final long anchor);
 }

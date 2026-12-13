@@ -13,6 +13,7 @@ import li.cil.oc2.common.item.Items;
 import li.cil.oc2.common.network.Network;
 import li.cil.oc2.common.network.message.TerminalInputMessage;
 import li.cil.oc2.common.network.message.TerminalKeepAliveMessage;
+import li.cil.oc2.common.network.message.TerminalScrollMessage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.InputWithModifiers;
@@ -36,7 +37,8 @@ public final class TerminalScreen extends AbstractBlockEntityScreen<TerminalBloc
     public TerminalScreen(final TerminalBlockEntity terminal) {
         super(Items.TERMINAL.get().getName(), terminal);
         this.terminalWidget = new TerminalWidget(terminal.getTerminal(), () -> true, () -> null,
-            input -> Network.sendToServer(new TerminalInputMessage(blockEntity, input)));
+            input -> Network.sendToServer(new TerminalInputMessage(blockEntity, input)),
+            anchor -> Network.sendToServer(new TerminalScrollMessage.ToServer(blockEntity, anchor)));
     }
 
     // --------------------------------------------------------------------- //

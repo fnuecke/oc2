@@ -27,6 +27,7 @@ import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.function.LongConsumer;
 import java.util.function.Supplier;
 
 @Environment(EnvType.CLIENT)
@@ -46,16 +47,19 @@ public final class TerminalWidget extends AbstractWidget {
     private final BooleanSupplier isRunning;
     private final Supplier<Component> error;
     private final Consumer<ByteBuffer> inputSender;
+    private final LongConsumer scrollSender;
 
     // --------------------------------------------------------------------- //
 
     public TerminalWidget(final Terminal terminal, final BooleanSupplier isRunning,
-                          final Supplier<Component> error, final Consumer<ByteBuffer> inputSender) {
+                          final Supplier<Component> error, final Consumer<ByteBuffer> inputSender,
+                          final LongConsumer scrollSender) {
         super(0, 0, WIDTH, HEIGHT, CommonComponents.EMPTY);
         this.terminal = terminal;
         this.isRunning = isRunning;
         this.error = error;
         this.inputSender = inputSender;
+        this.scrollSender = scrollSender;
     }
 
     // --------------------------------------------------------------------- //
@@ -88,7 +92,12 @@ public final class TerminalWidget extends AbstractWidget {
             return true;
         }
 
-        return shouldCaptureInput() && terminal.putScroll(deltaY > 0, WHEEL_SCROLL_LINES);
+        if (shouldCaptureInput() && terminal.putScroll(deltaY > 0, WHEEL_SCROLL_LINES)) {
+            return true;
+        }
+
+        return isHovered() && isRunning.getAsBoolean()
+            && scrollHistory(deltaY > 0 ? WHEEL_SCROLL_LINES : -WHEEL_SCROLL_LINES);
     }
 
     @Override
@@ -96,6 +105,7 @@ public final class TerminalWidget extends AbstractWidget {
         final boolean isControlChord = (event.modifiers() & GLFW.GLFW_MOD_CONTROL) != 0
             && (event.modifiers() & GLFW.GLFW_MOD_ALT) == 0;
         if (!isControlChord) {
+            scrollToBottom();
             putInput(event.codepointAsString());
         }
         return true;
@@ -109,11 +119,18 @@ public final class TerminalWidget extends AbstractWidget {
             return false;
         }
 
+        if (modifiers == GLFW.GLFW_MOD_SHIFT && (keyCode == GLFW.GLFW_KEY_PAGE_UP || keyCode == GLFW.GLFW_KEY_PAGE_DOWN)
+            && scrollHistory(keyCode == GLFW.GLFW_KEY_PAGE_UP ? Terminal.HEIGHT : -Terminal.HEIGHT)) {
+            return true;
+        }
+
         if ((modifiers & GLFW.GLFW_MOD_CONTROL) != 0 && keyCode == GLFW.GLFW_KEY_V) {
+            scrollToBottom();
             terminal.putPaste(Minecraft.getInstance().keyboardHandler.getClipboard());
         } else {
             final byte[] sequence = TerminalInput.getSequence(keyCode, modifiers, terminal.isCursorKeyApplicationMode(), terminal.isNewLineMode());
             if (sequence != null) {
+                scrollToBottom();
                 for (final byte b : sequence) {
                     terminal.putInput(b);
                 }
@@ -156,6 +173,23 @@ public final class TerminalWidget extends AbstractWidget {
         return isHovered() && InputCapture.isEnabled() && isRunning.getAsBoolean();
     }
 
+    private boolean scrollHistory(final int lines) {
+        if (terminal.isAltBufferActive() || terminal.getScrollbackSize() == 0) {
+            return false;
+        }
+
+        if (terminal.scrollBy(lines)) {
+            scrollSender.accept(terminal.getScrollAnchor());
+        }
+        return true;
+    }
+
+    private void scrollToBottom() {
+        if (terminal.scrollBy(-terminal.getScrollOffset())) {
+            scrollSender.accept(terminal.getScrollAnchor());
+        }
+    }
+
     private void putInput(final String value) {
         for (final byte b : value.getBytes(StandardCharsets.UTF_8)) {
             terminal.putInput(b);
@@ -175,6 +209,7 @@ public final class TerminalWidget extends AbstractWidget {
             return false;
         }
 
+        scrollToBottom(); // Reported rows refer to the screen.
         final int column = ((int) mouseX - getX()) * 2 / Terminal.CHAR_WIDTH;
         final int row = ((int) mouseY - getY()) * 2 / Terminal.CHAR_HEIGHT;
         terminal.putMouseEvent(button,

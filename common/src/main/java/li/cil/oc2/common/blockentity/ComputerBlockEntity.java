@@ -164,6 +164,29 @@ public final class ComputerBlockEntity extends ModBlockEntity implements Termina
         updateTerminalRecipients();
     }
 
+    public void setTerminalScrollAnchor(final ServerPlayer source, final long anchor) {
+        synchronized (terminal) {
+            virtualMachine.flushTerminalOutput();
+            terminal.setScrollAnchor(anchor);
+            final ComputerTerminalScrollMessage.ToClient message = new ComputerTerminalScrollMessage.ToClient(this, terminal.getScrollAnchor());
+            for (final ServerPlayer player : terminalRecipients) {
+                if (player != source) {
+                    Network.sendToClient(message, player);
+                }
+            }
+        }
+        setChanged();
+    }
+
+    public void handleTerminalSnapshotRequest(final ServerPlayer player) {
+        synchronized (terminal) {
+            if (terminalRecipients.contains(player)) {
+                virtualMachine.flushTerminalOutput();
+                sendTerminalSnapshot(player);
+            }
+        }
+    }
+
     public void removeTerminalUser(final Player player) {
         terminalUsers.remove(player);
         updateTerminalRecipients();
@@ -281,6 +304,7 @@ public final class ComputerBlockEntity extends ModBlockEntity implements Termina
         // Picked blocks must not share running state or blobs with this computer.
         output.discard(STATE_TAG_NAME);
         output.discard(TERMINAL_TAG_NAME);
+        output.discard(TerminalUtils.SCROLLBACK_TAG_NAME);
         output.discard(ENERGY_TAG_NAME);
         output.discard(BUS_ELEMENT_TAG_NAME);
         output.discard(ITEMS_TAG_NAME);
@@ -295,6 +319,7 @@ public final class ComputerBlockEntity extends ModBlockEntity implements Termina
             virtualMachine.serialize(output.child(STATE_TAG_NAME));
             synchronized (terminal) {
                 output.store(TERMINAL_TAG_NAME, CompoundTag.CODEC, NBTSerialization.serialize(terminal));
+                TerminalUtils.saveScrollback(terminal, output);
             }
         }
 
@@ -311,6 +336,7 @@ public final class ComputerBlockEntity extends ModBlockEntity implements Termina
         energy.deserialize(input.childOrEmpty(ENERGY_TAG_NAME));
         virtualMachine.deserialize(input.childOrEmpty(STATE_TAG_NAME));
         NBTSerialization.deserialize(SerializationUtils.getCompoundOrEmpty(input, TERMINAL_TAG_NAME), terminal);
+        TerminalUtils.loadScrollback(terminal, input);
 
         // Client-visible state, only present in the tag produced by getUpdateTag().
         if (input.getInt(AbstractVirtualMachine.BUS_STATE_TAG_NAME).isPresent()) {
@@ -353,6 +379,7 @@ public final class ComputerBlockEntity extends ModBlockEntity implements Termina
         super.loadClient();
 
         terminal.setDisplayOnly(true);
+        Network.sendToServer(new TerminalSnapshotRequestMessage(this));
     }
 
     @Override
@@ -422,14 +449,26 @@ public final class ComputerBlockEntity extends ModBlockEntity implements Termina
             }
         }
 
-        final List<ServerPlayer> previous = terminalRecipients;
-        terminalRecipients = List.copyOf(players);
+        synchronized (terminal) {
+            virtualMachine.flushTerminalOutput();
 
-        for (final ServerPlayer player : terminalRecipients) {
-            if (!previous.contains(player)) {
-                player.connection.send(ClientboundBlockEntityDataPacket.create(this));
+            final List<ServerPlayer> previous = terminalRecipients;
+            terminalRecipients = List.copyOf(players);
+
+            for (final ServerPlayer player : terminalRecipients) {
+                if (!previous.contains(player)) {
+                    sendTerminalSnapshot(player);
+                }
             }
         }
+    }
+
+    private void sendTerminalSnapshot(final ServerPlayer player) {
+        player.connection.send(ClientboundBlockEntityDataPacket.create(this, (blockEntity, registries) -> {
+            final CompoundTag tag = getUpdateTag(registries);
+            TerminalUtils.saveScrollback(terminal, tag);
+            return tag;
+        }));
     }
 
     private void sendToTerminalRecipients(final AbstractMessage message) {

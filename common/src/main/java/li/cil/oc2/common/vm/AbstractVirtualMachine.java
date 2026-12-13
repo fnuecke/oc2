@@ -278,6 +278,12 @@ public abstract class AbstractVirtualMachine implements VirtualMachine, VirtualM
         }
     }
 
+    public void flushTerminalOutput() {
+        if (runner != null) {
+            runner.flushPendingOutput();
+        }
+    }
+
     // --------------------------------------------------------------------- //
 
     protected final void setDeviceLocationProvider(final DeviceLocationProvider provider) {

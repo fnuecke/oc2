@@ -9,6 +9,7 @@ import li.cil.oc2.common.energy.EnergyHandler;
 import li.cil.oc2.common.network.Network;
 import li.cil.oc2.common.network.message.ComputerPowerMessage;
 import li.cil.oc2.common.network.message.ComputerTerminalInputMessage;
+import li.cil.oc2.common.network.message.ComputerTerminalScrollMessage;
 import li.cil.oc2.common.network.message.OpenComputerInventoryMessage;
 import li.cil.oc2.common.network.message.OpenComputerTerminalMessage;
 import li.cil.oc2.common.vm.PowerAction;
@@ -63,6 +64,11 @@ public abstract class AbstractComputerContainer extends AbstractMachineTerminalC
     @Override
     public void sendTerminalInputToServer(final ByteBuffer input) {
         Network.sendToServer(new ComputerTerminalInputMessage(computer, input));
+    }
+
+    @Override
+    public void sendTerminalScrollToServer(final long anchor) {
+        Network.sendToServer(new ComputerTerminalScrollMessage.ToServer(computer, anchor));
     }
 
     @Override

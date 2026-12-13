@@ -8,11 +8,14 @@ import li.cil.oc2.common.network.Network;
 import li.cil.oc2.common.network.message.AbstractMessage;
 import li.cil.oc2.common.network.message.TerminalConfigurationMessage;
 import li.cil.oc2.common.network.message.TerminalOutputMessage;
+import li.cil.oc2.common.network.message.TerminalScrollMessage;
+import li.cil.oc2.common.network.message.TerminalSnapshotRequestMessage;
 import li.cil.oc2.common.network.message.TerminalStateMessage;
 import li.cil.oc2.common.serial.BufferedSerialDevice;
 import li.cil.oc2.common.serial.SerialEndpoint;
 import li.cil.oc2.common.serialization.NBTSerialization;
 import li.cil.oc2.common.util.SerializationUtils;
+import li.cil.oc2.common.util.TerminalUtils;
 import li.cil.oc2.common.util.TickUtils;
 import li.cil.oc2.common.vm.device.Terminal;
 import net.minecraft.core.BlockPos;
@@ -90,6 +93,24 @@ public final class TerminalBlockEntity extends ModBlockEntity implements Tickabl
         sendToRecipients(new TerminalConfigurationMessage.ToClient(this, endpoint.getAddress(), endpoint.getBaudRate()));
     }
 
+    public void setTerminalScrollAnchor(final ServerPlayer source, final long anchor) {
+        terminal.setScrollAnchor(anchor);
+        setChanged();
+
+        final TerminalScrollMessage.ToClient message = new TerminalScrollMessage.ToClient(this, terminal.getScrollAnchor());
+        for (final ServerPlayer recipient : recipients) {
+            if (recipient != source) {
+                Network.sendToClient(message, recipient);
+            }
+        }
+    }
+
+    public void handleTerminalSnapshotRequest(final ServerPlayer player) {
+        if (recipients.contains(player)) {
+            sendTerminalSnapshot(player);
+        }
+    }
+
     public void setConfigurationClient(final int address, final int baudRate) {
         endpoint.setConfiguration(address, baudRate);
     }
@@ -143,11 +164,17 @@ public final class TerminalBlockEntity extends ModBlockEntity implements Tickabl
     }
 
     @Override
+    public void removeComponentsFromTag(final ValueOutput output) {
+        output.discard(TerminalUtils.SCROLLBACK_TAG_NAME);
+    }
+
+    @Override
     protected void saveAdditional(final ValueOutput output) {
         super.saveAdditional(output);
 
         synchronized (terminal) {
             output.store(TERMINAL_TAG_NAME, CompoundTag.CODEC, NBTSerialization.serialize(terminal));
+            TerminalUtils.saveScrollback(terminal, output);
         }
         endpoint.save(output);
     }
@@ -157,6 +184,7 @@ public final class TerminalBlockEntity extends ModBlockEntity implements Tickabl
         super.loadAdditional(input);
 
         NBTSerialization.deserialize(SerializationUtils.getCompoundOrEmpty(input, TERMINAL_TAG_NAME), terminal);
+        TerminalUtils.loadScrollback(terminal, input);
         endpoint.load(input);
         isConnected = input.getBooleanOr(IS_CONNECTED_TAG_NAME, false);
     }
@@ -175,6 +203,7 @@ public final class TerminalBlockEntity extends ModBlockEntity implements Tickabl
         super.loadClient();
 
         terminal.setDisplayOnly(true);
+        Network.sendToServer(new TerminalSnapshotRequestMessage(this));
     }
 
     // --------------------------------------------------------------------- //
@@ -258,9 +287,19 @@ public final class TerminalBlockEntity extends ModBlockEntity implements Tickabl
 
         for (final ServerPlayer recipient : this.recipients) {
             if (!previous.contains(recipient)) {
-                recipient.connection.send(ClientboundBlockEntityDataPacket.create(this));
+                sendTerminalSnapshot(recipient);
             }
         }
+    }
+
+    private void sendTerminalSnapshot(final ServerPlayer player) {
+        player.connection.send(ClientboundBlockEntityDataPacket.create(this, (blockEntity, registries) -> {
+            final CompoundTag tag = getUpdateTag(registries);
+            synchronized (terminal) {
+                TerminalUtils.saveScrollback(terminal, tag);
+            }
+            return tag;
+        }));
     }
 
     private void sendToRecipients(final AbstractMessage message) {

@@ -5,6 +5,7 @@ package li.cil.oc2.common.vm.device;
 import com.google.common.annotations.VisibleForTesting;
 import it.unimi.dsi.fastutil.bytes.ByteArrayFIFOQueue;
 import li.cil.ceres.api.Serialized;
+import li.cil.oc2.common.Config;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import org.apache.logging.log4j.LogManager;
@@ -124,6 +125,13 @@ public final class Terminal {
         }
     }
 
+    @Serialized
+    public static final class Scrollback {
+        public byte[] buffer = new byte[0], colors = new byte[0], styles = new byte[0];
+        public long lineCount;
+        public int offset;
+    }
+
     // --------------------------------------------------------------------- //
 
     private final ByteArrayFIFOQueue input = new ByteArrayFIFOQueue(32);
@@ -155,6 +163,14 @@ public final class Terminal {
     private transient boolean hasDeferredChanges;
 
     private final transient TerminalParser.Sink sink = new ParserSink();
+
+    // Ring buffer of the rows that scrolled off the top of the screen, allocated on first use.
+    @Nullable private transient byte[] historyBuffer, historyColors, historyStyles;
+    private transient int historyStart, historySize;
+    private transient long historyLineCount;
+    private transient int scrollOffset;
+    private transient String scrollTag = "";
+    private transient long scrollTagKey = -1;
 
     // --------------------------------------------------------------------- //
 
@@ -217,7 +233,35 @@ public final class Terminal {
     }
 
     public int getCell(final int index) {
-        return (buffer[index] & 0xFF) | ((colors[index] & 0xFF) << CELL_COLORS_SHIFT) | ((styles[index] & 0xFF) << CELL_STYLE_SHIFT);
+        return packCell(buffer[index], colors[index], styles[index]);
+    }
+
+    public int getDisplayCell(final int row, final int column) {
+        if (scrollOffset == 0) {
+            return getCell(row * WIDTH + column);
+        }
+
+        if (row == 0) {
+            final String tag = getScrollTag();
+            final int tagColumn = column - (WIDTH - tag.length());
+            if (tagColumn >= 0) {
+                return packCell((byte) tag.charAt(tagColumn), DEFAULT_COLORS, (byte) STYLE_INVERT_MASK);
+            }
+        }
+
+        final int line = row - scrollOffset;
+        if (line >= 0) {
+            return getCell(line * WIDTH + column);
+        }
+
+        assert historyBuffer != null && historyColors != null && historyStyles != null;
+        final int capacity = historyBuffer.length / WIDTH;
+        final int index = (historyStart + historySize + line) % capacity * WIDTH + column;
+        return packCell(historyBuffer[index], historyColors[index], historyStyles[index]);
+    }
+
+    private static int packCell(final byte character, final byte colors, final byte styles) {
+        return (character & 0xFF) | ((colors & 0xFF) << CELL_COLORS_SHIFT) | ((styles & 0xFF) << CELL_STYLE_SHIFT);
     }
 
     public static int getCharacter(final int cell) {
@@ -274,6 +318,69 @@ public final class Terminal {
 
     private static int backgroundColorIndexOf(final int cell) {
         return cell >> CELL_COLORS_SHIFT & COLOR_MASK;
+    }
+
+    // --------------------------------------------------------------------- //
+
+    public int getScrollOffset() {
+        return scrollOffset;
+    }
+
+    public int getScrollbackSize() {
+        return historySize;
+    }
+
+    public synchronized long getScrollAnchor() {
+        return scrollOffset == 0 ? Long.MAX_VALUE : historyLineCount - scrollOffset;
+    }
+
+    public synchronized void setScrollAnchor(final long anchor) {
+        if (isAltBufferActive()) {
+            return;
+        }
+
+        setScrollOffset(Math.clamp(historyLineCount - anchor, 0, historySize));
+    }
+
+    public synchronized boolean scrollBy(final int lines) {
+        return setScrollOffset(Math.clamp((long) scrollOffset + lines, 0, historySize));
+    }
+
+    public synchronized Scrollback getScrollback() {
+        final Scrollback scrollback = new Scrollback();
+        scrollback.buffer = new byte[historySize * WIDTH];
+        scrollback.colors = new byte[historySize * WIDTH];
+        scrollback.styles = new byte[historySize * WIDTH];
+        if (historyBuffer != null && historyColors != null && historyStyles != null) {
+            final int capacity = historyBuffer.length / WIDTH;
+            for (int i = 0; i < historySize; i++) {
+                final int from = (historyStart + i) % capacity * WIDTH;
+                System.arraycopy(historyBuffer, from, scrollback.buffer, i * WIDTH, WIDTH);
+                System.arraycopy(historyColors, from, scrollback.colors, i * WIDTH, WIDTH);
+                System.arraycopy(historyStyles, from, scrollback.styles, i * WIDTH, WIDTH);
+            }
+        }
+        scrollback.lineCount = historyLineCount;
+        scrollback.offset = scrollOffset;
+        return scrollback;
+    }
+
+    public synchronized void setScrollback(final Scrollback scrollback) {
+        final int rows = scrollback.buffer.length / WIDTH;
+        final int kept = Math.min(rows, Config.terminalScrollbackLines);
+        if (kept > 0) {
+            allocateHistory(Config.terminalScrollbackLines);
+            assert historyBuffer != null && historyColors != null && historyStyles != null;
+            final int from = (rows - kept) * WIDTH;
+            System.arraycopy(scrollback.buffer, from, historyBuffer, 0, kept * WIDTH);
+            System.arraycopy(scrollback.colors, from, historyColors, 0, kept * WIDTH);
+            System.arraycopy(scrollback.styles, from, historyStyles, 0, kept * WIDTH);
+        }
+        historyStart = 0;
+        historySize = kept;
+        historyLineCount = scrollback.lineCount;
+        scrollOffset = Math.clamp(scrollback.offset, 0, historySize);
+        notifyChanged();
     }
 
     // --------------------------------------------------------------------- //
@@ -498,6 +605,7 @@ public final class Terminal {
         parser.reset();
         isG0Graphics = isG1Graphics = isShiftedOut = false;
         isWrapPending = false;
+        scrollOffset = 0;
         modes = 0;
         privateModes = DEFAULT_PRIVATE_MODES;
         highPrivateModes = 0;
@@ -622,6 +730,10 @@ public final class Terminal {
             }
             case 2 ->  // Entire screen
                 clear();
+            case 3 -> { // Scrollback
+                historyStart = historySize = scrollOffset = 0;
+                notifyChanged();
+            }
         }
     }
 
@@ -852,6 +964,7 @@ public final class Terminal {
         }
 
         if (wantsAltScreen) {
+            scrollOffset = 0;
             final var screen = new SavedScreen();
             screen.buffer = buffer.clone();
             screen.colors = colors.clone();
@@ -892,8 +1005,7 @@ public final class Terminal {
         return getPrivateMode(Mode.BRACKETED_PASTE);
     }
 
-    @VisibleForTesting
-    boolean isAltBufferActive() {
+    public boolean isAltBufferActive() {
         return savedScreen != null;
     }
 
@@ -1089,7 +1201,66 @@ public final class Terminal {
     }
 
     private void shiftUpOne() {
+        if (scrollFirst == 0 && !isAltBufferActive()) {
+            pushHistory();
+        }
         shiftLines(scrollFirst + 1, scrollLast, -1);
+    }
+
+    private void pushHistory() {
+        if (historyBuffer == null) {
+            if (Config.terminalScrollbackLines <= 0) {
+                return;
+            }
+            allocateHistory(Config.terminalScrollbackLines);
+        }
+        assert historyBuffer != null && historyColors != null && historyStyles != null;
+
+        final int capacity = historyBuffer.length / WIDTH;
+        final int row;
+        if (historySize < capacity) {
+            row = (historyStart + historySize) % capacity;
+            historySize++;
+        } else {
+            row = historyStart;
+            historyStart = (historyStart + 1) % capacity;
+        }
+
+        System.arraycopy(buffer, 0, historyBuffer, row * WIDTH, WIDTH);
+        System.arraycopy(colors, 0, historyColors, row * WIDTH, WIDTH);
+        System.arraycopy(styles, 0, historyStyles, row * WIDTH, WIDTH);
+        historyLineCount++;
+
+        if (scrollOffset > 0) {
+            scrollOffset = Math.min(scrollOffset + 1, historySize);
+        }
+    }
+
+    private void allocateHistory(final int capacity) {
+        if (historyBuffer == null || historyBuffer.length != capacity * WIDTH) {
+            historyBuffer = new byte[capacity * WIDTH];
+            historyColors = new byte[capacity * WIDTH];
+            historyStyles = new byte[capacity * WIDTH];
+        }
+    }
+
+    private boolean setScrollOffset(final int value) {
+        if (value == scrollOffset) {
+            return false;
+        }
+
+        scrollOffset = value;
+        notifyChanged();
+        return true;
+    }
+
+    private String getScrollTag() {
+        final long key = (long) scrollOffset << Integer.SIZE | historySize;
+        if (key != scrollTagKey) {
+            scrollTagKey = key;
+            scrollTag = "[" + scrollOffset + "/" + historySize + "]";
+        }
+        return scrollTag;
     }
 
     private void shiftDownOne() {

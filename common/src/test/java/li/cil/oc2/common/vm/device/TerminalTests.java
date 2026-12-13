@@ -3,6 +3,7 @@
 package li.cil.oc2.common.vm.device;
 
 import li.cil.oc2.MinecraftBootstrap;
+import li.cil.oc2.common.Config;
 import li.cil.oc2.common.serialization.NBTSerialization;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -1587,6 +1588,235 @@ public class TerminalTests {
         assertEquals("", readResponse(terminal));
     }
 
+    @Test
+    public void rowsScrolledOffTheTopEnterTheScrollback() {
+        final Terminal terminal = new Terminal();
+        writeLines(terminal, 30);
+
+        final Terminal.Scrollback scrollback = terminal.getScrollback();
+        assertEquals(6 * Terminal.WIDTH, scrollback.buffer.length);
+        assertEquals(6, scrollback.lineCount);
+        assertEquals("line 0", new String(scrollback.buffer, 0, 6, StandardCharsets.ISO_8859_1));
+        assertEquals("line 5", new String(scrollback.buffer, 5 * Terminal.WIDTH, 6, StandardCharsets.ISO_8859_1));
+    }
+
+    @Test
+    public void scrollingBackShowsHistoryAboveTheScreen() {
+        final Terminal terminal = new Terminal();
+        writeLines(terminal, 30);
+
+        assertTrue(terminal.scrollBy(6));
+
+        assertTrue(displayLine(terminal, 0).startsWith("line 0 "));
+        assertTrue(displayLine(terminal, 5).startsWith("line 5 "));
+        assertTrue(displayLine(terminal, 6).startsWith("line 6 "), "the screen follows the history");
+    }
+
+    @Test
+    public void scrollTagShowsPositionWhileScrolledBack() {
+        final Terminal terminal = new Terminal();
+        writeLines(terminal, 30);
+
+        assertEquals(readLine(terminal, 0), displayLine(terminal, 0));
+
+        terminal.scrollBy(2);
+
+        assertTrue(displayLine(terminal, 0).endsWith(" [2/6]"));
+        assertEquals(COLOR_BLACK, Terminal.getForegroundColorIndex(terminal.getDisplayCell(0, Terminal.WIDTH - 1)),
+            "the tag is drawn inverted");
+    }
+
+    @Test
+    public void scrollingIsClampedToTheHistory() {
+        final Terminal terminal = new Terminal();
+        writeLines(terminal, 30);
+
+        assertTrue(terminal.scrollBy(100));
+        assertEquals(6, terminal.getScrollOffset());
+        assertFalse(terminal.scrollBy(1));
+
+        assertTrue(terminal.scrollBy(-100));
+        assertEquals(0, terminal.getScrollOffset());
+        assertFalse(terminal.scrollBy(-1));
+    }
+
+    @Test
+    public void altBufferDoesNotFeedTheScrollback() {
+        final Terminal terminal = new Terminal();
+        write(terminal, "\033[?1049h");
+        writeLines(terminal, 30);
+
+        assertEquals(0, terminal.getScrollback().buffer.length);
+    }
+
+    @Test
+    public void scrollRegionBelowTheTopDoesNotFeedTheScrollback() {
+        final Terminal terminal = new Terminal();
+        write(terminal, "\033[2;24r\033[24;1H");
+        write(terminal, "\n".repeat(10));
+
+        assertEquals(0, terminal.getScrollback().buffer.length);
+    }
+
+    @Test
+    public void eraseScrollbackClearsTheHistory() {
+        final Terminal terminal = new Terminal();
+        writeLines(terminal, 30);
+        terminal.scrollBy(3);
+
+        write(terminal, "\033[3J");
+
+        assertEquals(0, terminal.getScrollback().buffer.length);
+        assertEquals(0, terminal.getScrollOffset());
+    }
+
+    @Test
+    public void resetKeepsTheHistoryAndReturnsToTheBottom() {
+        final Terminal terminal = new Terminal();
+        writeLines(terminal, 30);
+        terminal.scrollBy(3);
+
+        write(terminal, "\033c");
+
+        assertEquals(6 * Terminal.WIDTH, terminal.getScrollback().buffer.length);
+        assertEquals(0, terminal.getScrollOffset());
+    }
+
+    @Test
+    public void enteringTheAltBufferReturnsToTheBottom() {
+        final Terminal terminal = new Terminal();
+        writeLines(terminal, 30);
+        terminal.scrollBy(3);
+
+        write(terminal, "\033[?1049h");
+
+        assertEquals(0, terminal.getScrollOffset());
+    }
+
+    @Test
+    public void newOutputKeepsTheScrolledViewInPlace() {
+        final Terminal terminal = new Terminal();
+        writeLines(terminal, 30);
+        terminal.scrollBy(2);
+        final String before = displayLine(terminal, 1);
+
+        write(terminal, "\r\nmore\r\nlines");
+
+        assertEquals(4, terminal.getScrollOffset());
+        assertEquals(before, displayLine(terminal, 1));
+    }
+
+    @Test
+    public void historyIsBoundedByTheConfiguredSize() {
+        final int configured = Config.terminalScrollbackLines;
+        Config.terminalScrollbackLines = 10;
+        try {
+            final Terminal terminal = new Terminal();
+            writeLines(terminal, Terminal.HEIGHT + 15);
+
+            final Terminal.Scrollback scrollback = terminal.getScrollback();
+            assertEquals(10 * Terminal.WIDTH, scrollback.buffer.length);
+            assertEquals(15, scrollback.lineCount);
+            assertEquals("line 5 ", new String(scrollback.buffer, 0, 7, StandardCharsets.ISO_8859_1));
+        } finally {
+            Config.terminalScrollbackLines = configured;
+        }
+    }
+
+    @Test
+    public void zeroSizeDisablesTheScrollback() {
+        final int configured = Config.terminalScrollbackLines;
+        Config.terminalScrollbackLines = 0;
+        try {
+            final Terminal terminal = new Terminal();
+            writeLines(terminal, 30);
+
+            assertEquals(0, terminal.getScrollback().buffer.length);
+            assertFalse(terminal.scrollBy(1));
+        } finally {
+            Config.terminalScrollbackLines = configured;
+        }
+    }
+
+    @Test
+    public void scrollAnchorAddressesTheSameRowAfterMoreOutput() {
+        final Terminal client = new Terminal();
+        writeLines(client, 30);
+        client.scrollBy(3);
+
+        final Terminal server = new Terminal();
+        writeLines(server, 30);
+        write(server, "\r\nmore\r\nlines");
+
+        server.setScrollAnchor(client.getScrollAnchor());
+
+        assertEquals(5, server.getScrollOffset());
+        assertEquals(displayLine(client, 1), displayLine(server, 1));
+    }
+
+    @Test
+    public void bottomStaysTheBottomAfterMoreOutput() {
+        final Terminal client = new Terminal();
+        writeLines(client, 30);
+
+        final Terminal server = new Terminal();
+        writeLines(server, 30);
+        server.scrollBy(4);
+        write(server, "\r\nmore\r\nlines");
+
+        server.setScrollAnchor(client.getScrollAnchor());
+
+        assertEquals(0, server.getScrollOffset());
+    }
+
+    @Test
+    public void scrollAnchorIsIgnoredInTheAltBuffer() {
+        final Terminal terminal = new Terminal();
+        writeLines(terminal, 30);
+        terminal.scrollBy(3);
+        final long anchor = terminal.getScrollAnchor();
+
+        write(terminal, "\033[?1049h");
+        terminal.setScrollAnchor(anchor);
+
+        assertEquals(0, terminal.getScrollOffset());
+    }
+
+    @Test
+    public void scrollbackSurvivesSaveAndLoad() {
+        final Terminal saved = new Terminal();
+        writeLines(saved, 30);
+        saved.scrollBy(4);
+
+        final Terminal loaded = reload(saved);
+        loaded.setScrollback(NBTSerialization.deserialize(NBTSerialization.serialize(saved.getScrollback()), Terminal.Scrollback.class));
+
+        assertEquals(4, loaded.getScrollOffset());
+        assertEquals(saved.getScrollAnchor(), loaded.getScrollAnchor());
+        for (int row = 0; row < Terminal.HEIGHT; row++) {
+            assertEquals(displayLine(saved, row), displayLine(loaded, row));
+        }
+    }
+
+    @Test
+    public void loadingMoreHistoryThanConfiguredKeepsTheNewestRows() {
+        final Terminal saved = new Terminal();
+        writeLines(saved, 30);
+
+        final int configured = Config.terminalScrollbackLines;
+        Config.terminalScrollbackLines = 2;
+        try {
+            final Terminal loaded = new Terminal();
+            loaded.setScrollback(saved.getScrollback());
+
+            final Terminal.Scrollback scrollback = loaded.getScrollback();
+            assertEquals(2 * Terminal.WIDTH, scrollback.buffer.length);
+            assertEquals("line 4", new String(scrollback.buffer, 0, 6, StandardCharsets.ISO_8859_1));
+        } finally {
+            Config.terminalScrollbackLines = configured;
+        }
+    }
+
     // --------------------------------------------------------------------- //
 
     private static Terminal reload(final Terminal terminal) {
@@ -1606,6 +1836,20 @@ public class TerminalTests {
         write(terminal, value);
 
         return read(terminal, expectedLength);
+    }
+
+    private static void writeLines(final Terminal terminal, final int count) {
+        for (int i = 0; i < count; i++) {
+            write(terminal, (i > 0 ? "\r\n" : "") + "line " + i);
+        }
+    }
+
+    private static String displayLine(final Terminal terminal, final int row) {
+        final StringBuilder text = new StringBuilder(Terminal.WIDTH);
+        for (int column = 0; column < Terminal.WIDTH; column++) {
+            text.append((char) Terminal.getCharacter(terminal.getDisplayCell(row, column)));
+        }
+        return text.toString();
     }
 
     private static String fill(final int length) {

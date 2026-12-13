@@ -43,6 +43,6 @@ public final class RobotInitializationRequestMessage extends AbstractMessage {
         }
 
         MessageUtils.withTrackedServerEntity(context, entityId, Robot.class,
-            robot -> Network.sendToClient(new RobotInitializationMessage(robot), player));
+            robot -> Network.sendToClient(robot.createInitializationMessage(false), player));
     }
 }

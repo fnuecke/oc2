@@ -305,7 +305,7 @@ public final class Robot extends Entity implements li.cil.oc2.api.capabilities.R
 
     public void openTerminalScreen(final ServerPlayer player) {
         // For full terminal snapshot.
-        Network.sendToClient(new RobotInitializationMessage(this), player);
+        Network.sendToClient(createInitializationMessage(true), player);
 
         RobotTerminalContainer.createServer(this, energy, virtualMachine.getBusController(), player);
     }
@@ -322,6 +322,26 @@ public final class Robot extends Entity implements li.cil.oc2.api.capabilities.R
     public void removeTerminalUser(final Player player) {
         terminalUsers.remove(player);
         updateTerminalRecipients();
+    }
+
+    public RobotInitializationMessage createInitializationMessage(final boolean includeScrollback) {
+        synchronized (terminal) {
+            virtualMachine.flushTerminalOutput();
+            return new RobotInitializationMessage(this, includeScrollback);
+        }
+    }
+
+    public void setTerminalScrollAnchor(final ServerPlayer source, final long anchor) {
+        synchronized (terminal) {
+            virtualMachine.flushTerminalOutput();
+            terminal.setScrollAnchor(anchor);
+            final RobotTerminalScrollMessage.ToClient message = new RobotTerminalScrollMessage.ToClient(this, terminal.getScrollAnchor());
+            for (final ServerPlayer player : terminalRecipients) {
+                if (player != source) {
+                    Network.sendToClient(message, player);
+                }
+            }
+        }
     }
 
     @Override
@@ -503,6 +523,7 @@ public final class Robot extends Entity implements li.cil.oc2.api.capabilities.R
             virtualMachine.serialize(output.child(STATE_TAG_NAME));
             synchronized (terminal) {
                 output.store(TERMINAL_TAG_NAME, CompoundTag.CODEC, NBTSerialization.serialize(terminal));
+                TerminalUtils.saveScrollback(terminal, output);
             }
         }
 
@@ -523,6 +544,7 @@ public final class Robot extends Entity implements li.cil.oc2.api.capabilities.R
     protected void readAdditionalSaveData(final ValueInput input) {
         virtualMachine.deserialize(input.childOrEmpty(STATE_TAG_NAME));
         NBTSerialization.deserialize(SerializationUtils.getCompoundOrEmpty(input, TERMINAL_TAG_NAME), terminal);
+        TerminalUtils.loadScrollback(terminal, input);
         actionProcessor.deserialize(input.childOrEmpty(COMMAND_PROCESSOR_TAG_NAME));
         busElement.deserialize(input.childOrEmpty(BUS_ELEMENT_TAG_NAME));
         deviceItems.resetDevices();

@@ -20,7 +20,7 @@ The [`docs`](docs) directory holds a high level overview of e.g. the device API 
 
 ## LLM Use Disclaimer
 
-Use of LLMs on this project includes: gradle, automated testing, research, debugging, verification of documentation, gradle, refactoring, prototyping, gradle.
+Use of LLMs on this project includes: gradle, automated testing, research, debugging, verification of documentation, gradle, refactoring, prototyping, gradle, verification of translations.
 
 [OpenComputers]: https://github.com/MightyPirates/OpenComputers
 [documentation]: https://fnuecke.github.io/oc2/manual/

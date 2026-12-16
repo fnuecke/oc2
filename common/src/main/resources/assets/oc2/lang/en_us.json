@@ -154,6 +154,7 @@
   "gui.oc2.terminal.baud_rate": "Baud Rate",
 
   "gui.oc2.serial_interface_card.address": "Address",
+  "gui.oc2.bus_interface.name": "Name",
 
   "gui.oc2.keyboard.close_info": "Right click to close.",
 

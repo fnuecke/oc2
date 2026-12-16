@@ -591,6 +591,10 @@ msgctxt "gui.oc2.serial_interface_card.address"
 msgid "Address"
 msgstr "通信地址"
 
+msgctxt "gui.oc2.bus_interface.name"
+msgid "Name"
+msgstr ""
+
 msgctxt "gui.oc2.keyboard.close_info"
 msgid "Right click to close."
 msgstr "右键以关闭。"

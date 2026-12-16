@@ -607,6 +607,10 @@ msgctxt "gui.oc2.serial_interface_card.address"
 msgid "Address"
 msgstr "Adresse"
 
+msgctxt "gui.oc2.bus_interface.name"
+msgid "Name"
+msgstr ""
+
 msgctxt "gui.oc2.keyboard.close_info"
 msgid "Right click to close."
 msgstr "Zum Schließen mit der rechten Maustaste klicken."

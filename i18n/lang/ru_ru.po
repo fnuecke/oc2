@@ -2,13 +2,13 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: oc2\n"
+"PO-Revision-Date: 2026-11-11 18:02+0000\n"
+"Last-Translator: DeepL <noreply-mt-deepl@weblate.org>\n"
+"Language-Team: Russian <https://weblate.h.cil.li/projects/oc2/strings/ru/>\n"
 "Language: ru_ru\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"PO-Revision-Date: 2026-11-11 18:02+0000\n"
-"Last-Translator: DeepL <noreply-mt-deepl@weblate.org>\n"
-"Language-Team: Russian <https://weblate.h.cil.li/projects/oc2/strings/ru/>\n"
 "Plural-Forms: nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;\n"
 "X-Generator: Weblate 2026.11.1\n"
@@ -219,6 +219,15 @@ msgctxt "item.oc2.cpu_riscv.desc"
 msgid "A 64-bit processor. Runs OpenOS II and Linux."
 msgstr "64-разрядный процессор. Работает под управлением OpenOS II и Linux."
 
+msgctxt "item.oc2.cpu_creative"
+msgid "Creative RISC-V Processor"
+msgstr "Творческий процессор RISC-V"
+
+msgctxt "item.oc2.cpu_creative.desc"
+msgid ""
+"A very fast 64-bit processor. Runs OpenOS II and Linux. Intended for testing."
+msgstr "Очень быстрый 64-разрядный процессор. Работает под управлением OpenOS II и Linux. Предназначен для тестирования."
+
 msgctxt "item.oc2.redstone_interface_card"
 msgid "Redstone Interface Card"
 msgstr "Красная интерфейсная карта"
@@ -413,7 +422,6 @@ msgctxt "tag.item.oc2.configurable"
 msgid "Configurable Devices"
 msgstr "Настраиваемые устройства"
 
-#, fuzzy
 msgctxt "tag.item.oc2.device_needs_reboot"
 msgid "Devices Requiring Reboot"
 msgstr "Устройства, требующие перезагрузки"
@@ -422,7 +430,6 @@ msgctxt "gui.oc2.computer.error.unknown"
 msgid "Unknown Error"
 msgstr "Неизвестная ошибка"
 
-#, fuzzy
 msgctxt "gui.oc2.computer.error.missing_cpu"
 msgid "Missing Processor"
 msgstr "Отсутствует процессор"
@@ -431,44 +438,37 @@ msgctxt "gui.oc2.computer.error.missing_firmware"
 msgid "Missing Firmware"
 msgstr "Отсутствует прошивка"
 
-#, fuzzy
 msgctxt "gui.oc2.computer.error.device_does_not_fit"
 msgid "Device Does Not Fit This Processor"
-msgstr "Устройство не совместимо с этим процессором"
+msgstr "Нет места для устройства"
 
 msgctxt "gui.oc2.computer.error.insufficient_memory"
 msgid "Insufficient Memory"
 msgstr "Недостаточно памяти"
 
-#, fuzzy
 msgctxt "gui.oc2.computer.error.storage_corrupted"
 msgid "Drive Data Corrupted"
 msgstr "Данные диска повреждены"
 
-#, fuzzy
 msgctxt "gui.oc2.computer.error.storage_full"
 msgid "Global Storage Limit Reached"
 msgstr "Достигнут лимит глобального хранилища"
 
-#, fuzzy
 msgctxt "gui.oc2.computer.error.memory_corrupted"
 msgid "Memory Corrupted"
 msgstr "Память повреждена"
 
-#, fuzzy
 msgctxt "gui.oc2.computer.error.state_lost"
 msgid "Machine State Lost"
 msgstr "Состояние машины утрачено"
 
-#, fuzzy
 msgctxt "gui.oc2.computer.error.storage_inconsistent"
 msgid "Drive Data Unverified"
 msgstr "Данные диска не проверены"
 
-#, fuzzy
 msgctxt "gui.oc2.computer.error.halted"
 msgid "Halted"
-msgstr "Приостановлено"
+msgstr "Остановлено"
 
 msgctxt "gui.oc2.computer.bus_state.incomplete"
 msgid "Bus Incomplete"
@@ -498,22 +498,18 @@ msgstr ""
 "Пока курсор находится в пределах окна терминала, ввод (включая нажатие на "
 "ESC) будет захватываться."
 
-#, fuzzy
 msgctxt "gui.oc2.computer.power.on"
 msgid "Power on"
 msgstr "Включение питания"
 
-#, fuzzy
 msgctxt "gui.oc2.computer.power.shutdown"
 msgid "Shutdown"
 msgstr "Завершение работы"
 
-#, fuzzy
 msgctxt "gui.oc2.computer.power.reboot"
 msgid "Shift: Reboot"
 msgstr "Shift: Перезагрузка"
 
-#, fuzzy
 msgctxt "gui.oc2.computer.power.power_off"
 msgid "Ctrl: Power off"
 msgstr "Ctrl: Выключить"
@@ -526,7 +522,6 @@ msgctxt "gui.oc2.machine.open_terminal.capt"
 msgid "Open Terminal"
 msgstr "Открыть терминал"
 
-#, fuzzy
 msgctxt "gui.oc2.device_type.cpu"
 msgid "Processor"
 msgstr "Процессор"
@@ -543,10 +538,9 @@ msgctxt "gui.oc2.device_type.flash_memory"
 msgid "Flash Memory"
 msgstr "Карта памяти"
 
-#, fuzzy
 msgctxt "gui.oc2.device_type.floppy"
 msgid "Floppy"
-msgstr "Дискеты"
+msgstr "Дискета"
 
 msgctxt "gui.oc2.device_type.card"
 msgid "Card"
@@ -596,20 +590,17 @@ msgctxt "gui.oc2.sided_device.help"
 msgid "Drag to rotate. Click faces to toggle connectivity."
 msgstr "Потяните для поворота. Клик на сторону переключит соединение."
 
-#, fuzzy
 msgctxt "gui.oc2.terminal.address"
 msgid "Address"
-msgstr "Обращение"
+msgstr "Адрес"
 
-#, fuzzy
 msgctxt "gui.oc2.terminal.baud_rate"
 msgid "Baud Rate"
-msgstr "Скорость передачи данных"
+msgstr "Скорость (бод)"
 
-#, fuzzy
 msgctxt "gui.oc2.serial_interface_card.address"
 msgid "Address"
-msgstr "Обращение"
+msgstr "Адрес"
 
 msgctxt "gui.oc2.keyboard.close_info"
 msgid "Right click to close."
@@ -619,42 +610,34 @@ msgctxt "gui.oc2.network_tunnel.link"
 msgid "Link"
 msgstr "Привязать"
 
-#, fuzzy
 msgctxt "gui.oc2.open_configuration.capt"
 msgid "Settings"
 msgstr "Настройки"
 
-#, fuzzy
 msgctxt "gui.oc2.internet_gateway.mode"
 msgid "Internet Mode"
-msgstr "Режим «Интернет»"
+msgstr "Режим подключения"
 
-#, fuzzy
 msgctxt "gui.oc2.internet_gateway.address"
 msgid "Address"
-msgstr "Обращение"
+msgstr "Адрес"
 
-#, fuzzy
 msgctxt "gui.oc2.internet_gateway.peer"
 msgid "VXLAN Remote Peer"
 msgstr "Удалённый узел VXLAN"
 
-#, fuzzy
 msgctxt "gui.oc2.internet_gateway.port"
 msgid "VXLAN Port"
 msgstr "Порт VXLAN"
 
-#, fuzzy
 msgctxt "gui.oc2.internet_gateway.vni"
 msgid "VXLAN VNI"
 msgstr "VXLAN VNI"
 
-#, fuzzy
 msgctxt "gui.oc2.internet_gateway.nat"
 msgid "NAT"
 msgstr "NAT"
 
-#, fuzzy
 msgctxt "gui.oc2.internet_gateway.vxlan"
 msgid "VXLAN"
 msgstr "VXLAN"
@@ -671,12 +654,10 @@ msgctxt "manual.oc2.items"
 msgid "Items"
 msgstr "Предметы"
 
-#, fuzzy
 msgctxt "manual.oc2.api"
 msgid "API"
 msgstr "API"
 
-#, fuzzy
 msgctxt "manual.oc2.serial_protocols.serial_interface"
 msgid "OpenComputers II Serial Interface"
 msgstr "Последовательный интерфейс OpenComputers II"
@@ -705,20 +686,17 @@ msgctxt "tooltip.oc2.device_needs_reboot"
 msgid "Requires reboot"
 msgstr "Требуется перезагрузка"
 
-#, fuzzy
 msgctxt "tooltip.oc2.can_be_configured"
 msgid "Can be configured"
 msgstr "Можно настроить"
 
-#, fuzzy
 msgctxt "tooltip.oc2.device_required"
 msgid "Missing %s, required to boot."
-msgstr "Отсутствует тег %s, необходимый для запуска."
+msgstr "Отсутствует: %s. Необходимо для запуска."
 
-#, fuzzy
 msgctxt "tooltip.oc2.device_suggested"
 msgid "Missing %s, usually needed to boot."
-msgstr "Отсутствует тег %s, который обычно необходим для запуска."
+msgstr "Отсутствует: %s. Обычно необходимо для запуска."
 
 msgctxt "tooltip.oc2.energy"
 msgid "Energy: %s"
@@ -728,50 +706,38 @@ msgctxt "tooltip.oc2.energyConsumption"
 msgid "Energy Consumption: %s/t"
 msgstr "Потребление энергии: %s/t"
 
-#, fuzzy
 msgctxt "tooltip.oc2.fluid"
 msgid "%1$s: %2$s"
 msgstr "%1$s: %2$s"
 
-#, fuzzy
 msgctxt "tooltip.oc2.fluid_empty"
 msgid "Empty"
 msgstr "Пусто"
 
-#, fuzzy
 msgctxt "tooltip.oc2.data_corrupted"
 msgid "Data Corrupted"
 msgstr "Данные повреждены"
 
-#, fuzzy
 msgctxt "tooltip.oc2.data_corrupted.hint"
 msgid ""
 "Bit rot has claimed the contents of this device. Craft it together with a "
 "wrench to format it."
-msgstr ""
-"«Бит-гниение» уничтожило содержимое этого устройства. Соберите его вместе с "
-"гаечным ключом, чтобы отформатировать."
+msgstr "Из-за деградации носителя (bit rot) содержимое этого устройства потеряно. Создайте его в верстаке вместе с ключом, чтобы отформатировать."
 
-#, fuzzy
 msgctxt "tooltip.oc2.data_inconsistent"
 msgid "Data Unverified"
 msgstr "Данные не проверены"
 
-#, fuzzy
 msgctxt "tooltip.oc2.data_inconsistent.hint"
 msgid ""
 "This device was in use when the server stopped unexpectedly. Its contents "
 "were kept, but may be damaged. Craft it together with a wrench to keep the "
 "data and use it again."
-msgstr ""
-"Это устройство было в использовании, когда сервер неожиданно вышел из строя. "
-"Его содержимое сохранилось, но может быть повреждено. Соберите его вместе с "
-"гаечным ключом, чтобы сохранить данные и использовать его снова."
+msgstr "Это устройство использовалось в момент внезапной остановки сервера. Содержимое сохранено, но могло быть повреждено. Создайте его в верстаке вместе с ключом, чтобы сохранить данные и снова использовать устройство."
 
-#, fuzzy
 msgctxt "tooltip.oc2.internet_disabled"
 msgid "Internet access is disabled"
-msgstr "Доступ в Интернет отключен"
+msgstr "Доступ в интернет отключён"
 
 msgctxt "tooltip.oc2.confirm"
 msgid "Confirm"
@@ -801,15 +767,13 @@ msgctxt "subtitles.oc2.floppy_insert"
 msgid "Floppy inserted"
 msgstr "Дискета вставлена"
 
-#, fuzzy
 msgctxt "subtitles.oc2.flash_eject"
 msgid "Flash Memory ejected"
-msgstr "Флеш-накопитель извлечён"
+msgstr "Карта памяти извлечена"
 
-#, fuzzy
 msgctxt "subtitles.oc2.flash_insert"
 msgid "Flash Memory inserted"
-msgstr "Вставлена флеш-память"
+msgstr "Карта памяти вставлена"
 
 msgctxt "subtitles.oc2.hdd"
 msgid "Hard drive access"

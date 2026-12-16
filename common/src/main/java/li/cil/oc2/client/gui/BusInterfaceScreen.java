@@ -44,7 +44,7 @@ public final class BusInterfaceScreen extends UiScreen {
         this.busCable = busCable;
         this.side = side;
 
-        nameNode = new EditBoxNode(text("{mod}.gui.bus_interface_name"));
+        nameNode = new EditBoxNode(text("gui.{mod}.bus_interface.name"));
         nameNode.width(Size.fixed(NAME_WIDTH));
         nameField = nameNode.editBox();
         nameField.setCanLoseFocus(false);

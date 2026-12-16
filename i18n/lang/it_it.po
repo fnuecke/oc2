@@ -2,13 +2,13 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: oc2\n"
+"PO-Revision-Date: 2026-11-11 18:02+0000\n"
+"Last-Translator: DeepL <noreply-mt-deepl@weblate.org>\n"
+"Language-Team: Italian <https://weblate.h.cil.li/projects/oc2/strings/it/>\n"
 "Language: it_it\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"PO-Revision-Date: 2026-11-11 18:02+0000\n"
-"Last-Translator: DeepL <noreply-mt-deepl@weblate.org>\n"
-"Language-Team: Italian <https://weblate.h.cil.li/projects/oc2/strings/it/>\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "X-Generator: Weblate 2026.11.1\n"
 
@@ -44,12 +44,10 @@ msgctxt "block.oc2.network_connector.desc"
 msgid "Transmits network packets via Network Cables."
 msgstr "Trasmette pacchetti di rete tramite Cavi di Rete."
 
-#, fuzzy
 msgctxt "block.oc2.internet_gateway"
 msgid "Internet Gateway"
 msgstr "Gateway Internet"
 
-#, fuzzy
 msgctxt "block.oc2.internet_gateway.desc"
 msgid "Connects a network to the internet."
 msgstr "Collega una rete a Internet."
@@ -70,12 +68,10 @@ msgctxt "block.oc2.redstone_interface.desc"
 msgid "Emits and reads redstone signals."
 msgstr "Emette e rileva segnali redstone."
 
-#, fuzzy
 msgctxt "block.oc2.transposer"
 msgid "Transposer"
 msgstr "Transposer"
 
-#, fuzzy
 msgctxt "block.oc2.transposer.desc"
 msgid "Moves items between adjacent inventories."
 msgstr "Sposta gli oggetti tra inventari adiacenti."
@@ -88,22 +84,18 @@ msgctxt "block.oc2.disk_drive.desc"
 msgid "Used to access Floppy Disks."
 msgstr "Unità per leggere i Floppy Disk."
 
-#, fuzzy
 msgctxt "block.oc2.flash_drive"
 msgid "Flash Drive"
-msgstr "Chiavetta USB"
+msgstr "Unità Flash"
 
-#, fuzzy
 msgctxt "block.oc2.flash_drive.desc"
 msgid "Used to access Flash Memory."
-msgstr "Utilizzato per accedere alla memoria Flash."
+msgstr "Usata per accedere alla Memoria Flash."
 
-#, fuzzy
 msgctxt "block.oc2.terminal"
 msgid "Terminal"
 msgstr "Terminale"
 
-#, fuzzy
 msgctxt "block.oc2.terminal.desc"
 msgid "User input and output over a serial bus."
 msgstr "Input e output dell’utente tramite un bus seriale."
@@ -207,25 +199,30 @@ msgctxt "item.oc2.flash_memory.desc"
 msgid "Readonly storage for firmware."
 msgstr "Memoria a sola lettura per il firmware."
 
-#, fuzzy
 msgctxt "item.oc2.cpu_z80"
 msgid "Z80 Processor"
 msgstr "Processore Z80"
 
-#, fuzzy
 msgctxt "item.oc2.cpu_z80.desc"
 msgid "An 8-bit processor. Runs CP/M."
 msgstr "Un processore a 8 bit. Esegue CP/M."
 
-#, fuzzy
 msgctxt "item.oc2.cpu_riscv"
 msgid "RISC-V Processor"
 msgstr "Processore RISC-V"
 
-#, fuzzy
 msgctxt "item.oc2.cpu_riscv.desc"
 msgid "A 64-bit processor. Runs OpenOS II and Linux."
-msgstr "Un processore a 64 bit. Supporta OpenOS II e Linux."
+msgstr "Un processore a 64 bit. Esegue OpenOS II e Linux."
+
+msgctxt "item.oc2.cpu_creative"
+msgid "Creative RISC-V Processor"
+msgstr "Processore RISC-V Creativo"
+
+msgctxt "item.oc2.cpu_creative.desc"
+msgid ""
+"A very fast 64-bit processor. Runs OpenOS II and Linux. Intended for testing."
+msgstr "Un processore a 64 bit molto veloce. Esegue OpenOS II e Linux. Pensato per i test."
 
 msgctxt "item.oc2.redstone_interface_card"
 msgid "Redstone Interface Card"
@@ -248,19 +245,15 @@ msgctxt "item.oc2.sided_device.is_configured"
 msgid "Has connectivity configuration."
 msgstr "Ha una configurazione di connettività."
 
-#, fuzzy
 msgctxt "item.oc2.serial_interface_card"
 msgid "Serial Interface Card"
 msgstr "Scheda di interfaccia seriale"
 
-#, fuzzy
 msgctxt "item.oc2.serial_interface_card.desc"
 msgid ""
 "Sends and receives serial communication via attached Network Connectors."
-msgstr ""
-"Invia e riceve comunicazioni seriali tramite i connettori di rete collegati."
+msgstr "Invia e riceve comunicazioni seriali tramite i Connettori di Rete connessi."
 
-#, fuzzy
 msgctxt "item.oc2.serial_interface_card.configuration"
 msgid "Address: %s"
 msgstr "Indirizzo: %s"
@@ -289,20 +282,17 @@ msgctxt "item.oc2.robot.desc"
 msgid "A mobile Computer. Use a Scrench to pick it back up."
 msgstr "Un Computer mobile. Usa una Scrench per raccoglierlo."
 
-#, fuzzy
 msgctxt "item.oc2.robot.preconfigured"
 msgid "Preconfigured Robot"
-msgstr "Robot preconfigurato"
+msgstr "Robot Preconfigurato"
 
-#, fuzzy
 msgctxt "item.oc2.crafting_module"
 msgid "Crafting Module"
-msgstr "Modulo di creazione"
+msgstr "Modulo di Fabbricazione"
 
-#, fuzzy
 msgctxt "item.oc2.crafting_module.desc"
 msgid "Crafts items in the Robot's inventory."
-msgstr "Crea oggetti nell’inventario del robot."
+msgstr "Fabbrica oggetti nell'Inventario del Robot."
 
 msgctxt "item.oc2.inventory_operations_module"
 msgid "Inventory Operations Module"
@@ -312,15 +302,13 @@ msgctxt "item.oc2.inventory_operations_module.desc"
 msgid "Moves items in, into and out of the Robot's inventory."
 msgstr "Muove oggetti da, a, e fuori dall'Inventario del Robot."
 
-#, fuzzy
 msgctxt "item.oc2.tank_operations_module"
 msgid "Tank Operations Module"
-msgstr "Modulo Operazioni Carro Armato"
+msgstr "Modulo di Operazioni Serbatoio"
 
-#, fuzzy
 msgctxt "item.oc2.tank_operations_module.desc"
 msgid "Moves fluids into and out of the Robot's tank."
-msgstr "Trasferisce i fluidi da e verso il serbatoio del robot."
+msgstr "Trasferisce i fluidi da e verso il serbatoio del Robot."
 
 msgctxt "item.oc2.block_operations_module"
 msgid "Block Operations Module"
@@ -330,12 +318,10 @@ msgctxt "item.oc2.block_operations_module.desc"
 msgid "Breaks and places blocks."
 msgstr "Piazza e spacca Blocchi."
 
-#, fuzzy
 msgctxt "item.oc2.scanner_module"
 msgid "Scanner Module"
 msgstr "Modulo Scanner"
 
-#, fuzzy
 msgctxt "item.oc2.scanner_module.desc"
 msgid "Identifies adjacent blocks and measures the hardness of nearby ones."
 msgstr "Identifica i blocchi adiacenti e misura la durezza di quelli vicini."
@@ -344,10 +330,9 @@ msgctxt "item.oc2.sound_card"
 msgid "Sound Card"
 msgstr "Scheda Audio"
 
-#, fuzzy
 msgctxt "item.oc2.sound_card.desc"
 msgid "Lets a computer do the beeps and boops."
-msgstr "Lascia che sia il computer a emettere i bip e i suoni."
+msgstr "Permette al Computer di fare bip e boop."
 
 msgctxt "item.oc2.network_tunnel_module"
 msgid "Network Tunnel Module"
@@ -377,67 +362,54 @@ msgctxt "entity.oc2.robot"
 msgid "Robot"
 msgstr "Robot"
 
-#, fuzzy
 msgctxt "tag.item.oc2.devices"
 msgid "Devices"
 msgstr "Dispositivi"
 
-#, fuzzy
 msgctxt "tag.item.oc2.devices.cpu"
 msgid "Processors"
 msgstr "Processori"
 
-#, fuzzy
 msgctxt "tag.item.oc2.devices.memory"
 msgid "Memory"
 msgstr "Memoria"
 
-#, fuzzy
 msgctxt "tag.item.oc2.devices.hard_drive"
 msgid "Hard Drives"
 msgstr "Dischi rigidi"
 
-#, fuzzy
 msgctxt "tag.item.oc2.devices.flash_memory"
 msgid "Flash Memory"
 msgstr "Memoria flash"
 
-#, fuzzy
 msgctxt "tag.item.oc2.devices.floppy"
 msgid "Floppy Disks"
-msgstr "Dischetti"
+msgstr "Floppy Disk"
 
-#, fuzzy
 msgctxt "tag.item.oc2.devices.card"
 msgid "Cards"
 msgstr "Schede"
 
-#, fuzzy
 msgctxt "tag.item.oc2.devices.robot_module"
 msgid "Robot Modules"
 msgstr "Moduli robotici"
 
-#, fuzzy
 msgctxt "tag.item.oc2.devices.network_tunnel"
 msgid "Network Tunnels"
 msgstr "Tunnel di rete"
 
-#, fuzzy
 msgctxt "tag.item.oc2.cables"
 msgid "Cables"
 msgstr "Cavi"
 
-#, fuzzy
 msgctxt "tag.item.oc2.wrenches"
 msgid "Wrenches"
 msgstr "Chiavi inglesi"
 
-#, fuzzy
 msgctxt "tag.item.oc2.configurable"
 msgid "Configurable Devices"
 msgstr "Dispositivi configurabili"
 
-#, fuzzy
 msgctxt "tag.item.oc2.device_needs_reboot"
 msgid "Devices Requiring Reboot"
 msgstr "Dispositivi che richiedono il riavvio"
@@ -446,7 +418,6 @@ msgctxt "gui.oc2.computer.error.unknown"
 msgid "Unknown Error"
 msgstr "Errore sconosciuto"
 
-#, fuzzy
 msgctxt "gui.oc2.computer.error.missing_cpu"
 msgid "Missing Processor"
 msgstr "Processore mancante"
@@ -455,7 +426,6 @@ msgctxt "gui.oc2.computer.error.missing_firmware"
 msgid "Missing Firmware"
 msgstr "Firmware non trovato"
 
-#, fuzzy
 msgctxt "gui.oc2.computer.error.device_does_not_fit"
 msgid "Device Does Not Fit This Processor"
 msgstr "Il dispositivo non è compatibile con questo processore"
@@ -464,32 +434,26 @@ msgctxt "gui.oc2.computer.error.insufficient_memory"
 msgid "Insufficient Memory"
 msgstr "Memoria Insufficiente"
 
-#, fuzzy
 msgctxt "gui.oc2.computer.error.storage_corrupted"
 msgid "Drive Data Corrupted"
 msgstr "Dati del disco danneggiati"
 
-#, fuzzy
 msgctxt "gui.oc2.computer.error.storage_full"
 msgid "Global Storage Limit Reached"
 msgstr "Limite di archiviazione globale raggiunto"
 
-#, fuzzy
 msgctxt "gui.oc2.computer.error.memory_corrupted"
 msgid "Memory Corrupted"
 msgstr "Memoria danneggiata"
 
-#, fuzzy
 msgctxt "gui.oc2.computer.error.state_lost"
 msgid "Machine State Lost"
 msgstr "Stato della macchina perso"
 
-#, fuzzy
 msgctxt "gui.oc2.computer.error.storage_inconsistent"
 msgid "Drive Data Unverified"
 msgstr "Dati del disco non verificati"
 
-#, fuzzy
 msgctxt "gui.oc2.computer.error.halted"
 msgid "Halted"
 msgstr "Interrotto"
@@ -522,22 +486,18 @@ msgstr ""
 "Quando attivo, se il cursore è al di sopra del terminale, tutti gli input "
 "saranno catturati, incluso il tasto ESC."
 
-#, fuzzy
 msgctxt "gui.oc2.computer.power.on"
 msgid "Power on"
 msgstr "Accensione"
 
-#, fuzzy
 msgctxt "gui.oc2.computer.power.shutdown"
 msgid "Shutdown"
 msgstr "Spegnimento"
 
-#, fuzzy
 msgctxt "gui.oc2.computer.power.reboot"
 msgid "Shift: Reboot"
 msgstr "Shift: Riavvia"
 
-#, fuzzy
 msgctxt "gui.oc2.computer.power.power_off"
 msgid "Ctrl: Power off"
 msgstr "Ctrl: Spegni"
@@ -550,7 +510,6 @@ msgctxt "gui.oc2.machine.open_terminal.capt"
 msgid "Open Terminal"
 msgstr "Apri Terminale"
 
-#, fuzzy
 msgctxt "gui.oc2.device_type.cpu"
 msgid "Processor"
 msgstr "Processore"
@@ -567,10 +526,9 @@ msgctxt "gui.oc2.device_type.flash_memory"
 msgid "Flash Memory"
 msgstr "Memoria Flash"
 
-#, fuzzy
 msgctxt "gui.oc2.device_type.floppy"
 msgid "Floppy"
-msgstr "Dischetto"
+msgstr "Floppy Disk"
 
 msgctxt "gui.oc2.device_type.card"
 msgid "Card"
@@ -620,17 +578,14 @@ msgctxt "gui.oc2.sided_device.help"
 msgid "Drag to rotate. Click faces to toggle connectivity."
 msgstr "Trascina per ruotare. Clicca le facce per cambiare la connettività."
 
-#, fuzzy
 msgctxt "gui.oc2.terminal.address"
 msgid "Address"
 msgstr "Indirizzo"
 
-#, fuzzy
 msgctxt "gui.oc2.terminal.baud_rate"
 msgid "Baud Rate"
 msgstr "Velocità di trasmissione"
 
-#, fuzzy
 msgctxt "gui.oc2.serial_interface_card.address"
 msgid "Address"
 msgstr "Indirizzo"
@@ -643,42 +598,34 @@ msgctxt "gui.oc2.network_tunnel.link"
 msgid "Link"
 msgstr "Associa"
 
-#, fuzzy
 msgctxt "gui.oc2.open_configuration.capt"
 msgid "Settings"
 msgstr "Impostazioni"
 
-#, fuzzy
 msgctxt "gui.oc2.internet_gateway.mode"
 msgid "Internet Mode"
 msgstr "Modalità Internet"
 
-#, fuzzy
 msgctxt "gui.oc2.internet_gateway.address"
 msgid "Address"
 msgstr "Indirizzo"
 
-#, fuzzy
 msgctxt "gui.oc2.internet_gateway.peer"
 msgid "VXLAN Remote Peer"
 msgstr "Peer remoto VXLAN"
 
-#, fuzzy
 msgctxt "gui.oc2.internet_gateway.port"
 msgid "VXLAN Port"
 msgstr "Porta VXLAN"
 
-#, fuzzy
 msgctxt "gui.oc2.internet_gateway.vni"
 msgid "VXLAN VNI"
 msgstr "VXLAN VNI"
 
-#, fuzzy
 msgctxt "gui.oc2.internet_gateway.nat"
 msgid "NAT"
 msgstr "NAT"
 
-#, fuzzy
 msgctxt "gui.oc2.internet_gateway.vxlan"
 msgid "VXLAN"
 msgstr "VXLAN"
@@ -695,12 +642,10 @@ msgctxt "manual.oc2.items"
 msgid "Items"
 msgstr "Oggetti"
 
-#, fuzzy
 msgctxt "manual.oc2.api"
 msgid "API"
 msgstr "API"
 
-#, fuzzy
 msgctxt "manual.oc2.serial_protocols.serial_interface"
 msgid "OpenComputers II Serial Interface"
 msgstr "Interfaccia seriale di OpenComputers II"
@@ -729,20 +674,17 @@ msgctxt "tooltip.oc2.device_needs_reboot"
 msgid "Requires reboot"
 msgstr "Richiede riavvio"
 
-#, fuzzy
 msgctxt "tooltip.oc2.can_be_configured"
 msgid "Can be configured"
 msgstr "Configurabile"
 
-#, fuzzy
 msgctxt "tooltip.oc2.device_required"
 msgid "Missing %s, required to boot."
 msgstr "Manca %s, necessario per l'avvio."
 
-#, fuzzy
 msgctxt "tooltip.oc2.device_suggested"
 msgid "Missing %s, usually needed to boot."
-msgstr "Manca il tag %s, solitamente necessario per l'avvio."
+msgstr "Manca %s, di solito necessario per l'avvio."
 
 msgctxt "tooltip.oc2.energy"
 msgid "Energy: %s"
@@ -752,48 +694,35 @@ msgctxt "tooltip.oc2.energyConsumption"
 msgid "Energy Consumption: %s/t"
 msgstr "Consumo di Energia: %s/t"
 
-#, fuzzy
 msgctxt "tooltip.oc2.fluid"
 msgid "%1$s: %2$s"
 msgstr "%1$s: %2$s"
 
-#, fuzzy
 msgctxt "tooltip.oc2.fluid_empty"
 msgid "Empty"
 msgstr "Vuoto"
 
-#, fuzzy
 msgctxt "tooltip.oc2.data_corrupted"
 msgid "Data Corrupted"
 msgstr "Dati danneggiati"
 
-#, fuzzy
 msgctxt "tooltip.oc2.data_corrupted.hint"
 msgid ""
 "Bit rot has claimed the contents of this device. Craft it together with a "
 "wrench to format it."
-msgstr ""
-"Il \"bit rot\" ha compromesso il contenuto di questo dispositivo. Crea "
-"questo oggetto insieme a una chiave inglese per formattarlo."
+msgstr "Il \"bit rot\" ha compromesso il contenuto di questo dispositivo. Fabbricalo insieme a una chiave inglese per formattarlo."
 
-#, fuzzy
 msgctxt "tooltip.oc2.data_inconsistent"
 msgid "Data Unverified"
 msgstr "Dati non verificati"
 
-#, fuzzy
 msgctxt "tooltip.oc2.data_inconsistent.hint"
 msgid ""
 "This device was in use when the server stopped unexpectedly. Its contents "
 "were kept, but may be damaged. Craft it together with a wrench to keep the "
 "data and use it again."
-msgstr ""
-"Questo dispositivo era in uso quando il server si è arrestato in modo "
-"imprevisto. Il suo contenuto è stato salvato, ma potrebbe essere "
-"danneggiato. Crealo insieme a una chiave inglese per conservare i dati e "
-"riutilizzarlo."
+msgstr "Questo dispositivo era in uso quando il server si è arrestato in modo imprevisto. Il suo contenuto è stato salvato, ma potrebbe essere danneggiato. Fabbricalo insieme a una chiave inglese per conservare i dati e riutilizzarlo."
 
-#, fuzzy
 msgctxt "tooltip.oc2.internet_disabled"
 msgid "Internet access is disabled"
 msgstr "L'accesso a Internet è disabilitato"
@@ -826,12 +755,10 @@ msgctxt "subtitles.oc2.floppy_insert"
 msgid "Floppy inserted"
 msgstr "Floppy inserito"
 
-#, fuzzy
 msgctxt "subtitles.oc2.flash_eject"
 msgid "Flash Memory ejected"
 msgstr "Memoria flash espulsa"
 
-#, fuzzy
 msgctxt "subtitles.oc2.flash_insert"
 msgid "Flash Memory inserted"
 msgstr "Memoria Flash inserita"
